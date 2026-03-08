@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bedömningsverktyg – Samhällskunskap åk 9</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #eceef2;
+  --surface:   #f4f5f8;
+  --card:      #ffffff;
+  --border:    #d8dce6;
+  --border-hi: #b0b8cc;
+
+  --teal:      #0098a0;
+  --teal-dim:  rgba(0,152,160,.10);
+  --teal-glow: rgba(0,152,160,.05);
+
+  --gold:      #b07800;
+  --gold-dim:  rgba(176,120,0,.10);
+
+  --coral:     #c0392b;
+  --coral-dim: rgba(192,57,43,.09);
+
+  --blue:      #2a72c3;
+  --blue-dim:  rgba(42,114,195,.10);
+
+  --text:      #1a1e2a;
+  --text-2:    #4a5268;
+  --text-3:    #8892a4;
+
+  --e-col:   #b07800;
+  --c-col:   #2a72c3;
+  --a-col:   #0098a0;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  /* subtle grid texture */
+  background-image:
+    linear-gradient(rgba(0,0,0,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── App shell ──────────────────────────────────── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  align-items: flex-start;
+}
+
+/* ── Sidebar ────────────────────────────────────── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-top {
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: #1a2540;
+}
+
+.sidebar-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 13px;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: .02em;
+}
+
+.sidebar-add {
+  display: flex;
+  gap: 6px;
+}
+
+.sidebar-input {
+  flex: 1;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #fff;
+  outline: none;
+  transition: border-color .2s;
+  min-width: 0;
+}
+
+.sidebar-input::placeholder { color: rgba(255,255,255,.45); }
+.sidebar-input:focus { border-color: var(--teal); }
+
+.sidebar-add-btn {
+  cursor: pointer;
+  background: var(--teal);
+  border: none;
+  border-radius: 6px;
+  width: 30px; height: 30px;
+  color: white;
+  font-size: 18px;
+  font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s;
+  line-height: 1;
+}
+
+.sidebar-add-btn:hover { background: #007880; }
+
+.sidebar-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.sidebar-list::-webkit-scrollbar { width: 4px; }
+.sidebar-list::-webkit-scrollbar-track { background: transparent; }
+.sidebar-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.student-item {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  position: relative;
+  transition: background .15s;
+}
+
+.student-item:hover { background: var(--surface); }
+
+.student-item.active {
+  background: var(--teal-dim);
+  border-right: 3px solid var(--teal);
+}
+
+.student-btn {
+  flex: 1;
+  padding: 9px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-2);
+  line-height: 1.3;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .15s;
+}
+
+.student-item.active .student-btn { color: var(--teal); font-weight: 600; }
+.student-item:hover .student-btn  { color: var(--text); }
+
+.student-grade {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-right: 6px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.student-grade.has-grade { opacity: 1; }
+.student-grade.gE { background: var(--gold-dim);  color: var(--gold); }
+.student-grade.gC { background: var(--blue-dim);  color: var(--blue); }
+.student-grade.gA { background: var(--teal-dim);  color: var(--teal); }
+
+.student-del {
+  opacity: 0;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  font-size: 14px;
+  padding: 8px 10px 8px 4px;
+  transition: color .15s, opacity .15s;
+  flex-shrink: 0;
+}
+
+.student-item:hover .student-del { opacity: 1; }
+.student-del:hover { color: var(--coral); }
+
+.sidebar-empty {
+  padding: 20px 16px;
+  font-size: 11.5px;
+  color: rgba(255,255,255,.35);
+  font-style: italic;
+  text-align: center;
+  display: none;
+}
+
+.sidebar-footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.save-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--teal);
+  opacity: 0;
+  transition: opacity .4s;
+}
+
+.save-indicator.show { opacity: 1; }
+
+/* ── Main content ───────────────────────────────── */
+.page {
+  flex: 1;
+  min-width: 0;
+  padding: 40px 36px 100px;
+  max-width: 920px;
+}
+
+/* ── Header ────────────────────────────────────── */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: end;
+  margin-bottom: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 120px; height: 2px;
+  background: linear-gradient(90deg, var(--teal), transparent);
+}
+
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.doc-title {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.doc-title em {
+  font-style: italic;
+  color: var(--teal);
+}
+
+.doc-sub {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-top: 6px;
+  font-weight: 300;
+}
+
+.header-badge {
+  text-align: right;
+}
+
+.badge-pill {
+  display: inline-block;
+  background: var(--teal-dim);
+  border: 1px solid rgba(0,201,167,.3);
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 20px;
+  letter-spacing: .05em;
+}
+
+.badge-date {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 8px;
+  font-weight: 300;
+}
+
+/* ── Meta strip ────────────────────────────────── */
+.meta-strip {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.meta-field label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.meta-field input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-hi);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 3px 0 5px;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.meta-field input:focus { border-color: var(--teal); }
+.meta-field input::placeholder { color: var(--text-3); }
+
+/* ── Section header ────────────────────────────── */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 36px 0 18px;
+}
+
+.section-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--teal);
+  opacity: .7;
+  min-width: 20px;
+}
+
+.section-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: .01em;
+}
+
+.section-sub {
+  font-size: 12px;
+  color: var(--text-3);
+  font-weight: 300;
+  margin-left: 4px;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-hi), transparent);
+}
+
+/* ── Kompetens-grid ────────────────────────────── */
+.comp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.comp-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  transition: border-color .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.comp-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--teal);
+  opacity: 0;
+  transition: opacity .25s;
+}
+
+.comp-card:focus-within { border-color: var(--border-hi); }
+.comp-card:focus-within::before { opacity: 1; }
+
+.comp-tag {
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.comp-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+/* Level buttons */
+.lvl-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.lvl-btn {
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-hi);
+  background: transparent;
+  color: var(--text-3);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  transition: all .15s;
+  letter-spacing: .05em;
+}
+
+.lvl-btn:hover { border-color: var(--text-2); color: var(--text); }
+.lvl-btn.on-E { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+.lvl-btn.on-C { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+.lvl-btn.on-A { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+.lvl-status {
+  font-size: 11px;
+  color: var(--text-3);
+  font-style: italic;
+  margin-left: 2px;
+}
+
+.comp-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 300;
+  resize: vertical;
+  min-height: 60px;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color .2s, background .2s;
+}
+
+.comp-textarea:focus {
+  border-color: var(--border-hi);
+  background: #fff;
+}
+
+.comp-textarea::placeholder { color: var(--text-3); font-style: italic; }
+
+/* ── Feedback dual-panel ───────────────────────── */
+.fb-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.fb-panel {
+  border-radius: 10px;
+  padding: 22px;
+  border: 1px solid;
+}
+
+.fb-panel.pos {
+  background: rgba(0,201,167,.05);
+  border-color: rgba(0,201,167,.2);
+}
+
+.fb-panel.dev {
+  background: rgba(245,200,66,.05);
+  border-color: rgba(245,200,66,.2);
+}
+
+.fb-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.fb-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.pos .fb-icon { background: rgba(0,201,167,.2); color: var(--teal); }
+.dev .fb-icon { background: rgba(245,200,66,.2); color: var(--gold); }
+
+.fb-panel-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pos .fb-panel-title { color: var(--teal); }
+.dev .fb-panel-title { color: var(--gold); }
+
+.fb-panel-sub {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 300;
+  margin-bottom: 12px;
+  padding-left: 42px;
+}
+
+.fb-ta {
+  width: 100%;
+  background: rgba(255,255,255,.7);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 300;
+  resize: vertical;
+  min-height: 120px;
+  outline: none;
+  line-height: 1.75;
+  transition: border-color .2s;
+}
+
+.fb-ta:focus { border-color: var(--border-hi); background: #fff; }
+.fb-ta::placeholder { color: var(--text-3); font-style: italic; }
+
+/* Prompt chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  cursor: pointer;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-hi);
+  color: var(--text-3);
+  background: transparent;
+  transition: all .15s;
+  font-style: italic;
+}
+
+.chip:hover { border-color: var(--text-2); color: var(--text); background: rgba(255,255,255,.04); }
+.chip::before { content: '+ '; }
+
+/* ── Helhetsbedömning ──────────────────────────── */
+.narrative-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.narrative-wrap::after {
+  content: '"';
+  font-family: 'DM Serif Display', serif;
+  font-size: 180px;
+  line-height: 1;
+  color: var(--teal);
+  opacity: .04;
+  position: absolute;
+  top: -20px; right: 20px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.narrative-lbl {
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--teal);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.helper-txt {
+  font-size: 12px;
+  color: var(--text-3);
+  font-weight: 300;
+  font-style: italic;
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+
+.narrative-ta {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 300;
+  resize: vertical;
+  min-height: 140px;
+  outline: none;
+  line-height: 1.85;
+  transition: border-color .2s;
+}
+
+.narrative-ta:focus { border-color: var(--border-hi); background: #fff; }
+.narrative-ta::placeholder { color: var(--text-3); font-style: italic; }
+
+/* ── Betyg / summativt ─────────────────────────── */
+.verdict-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 20px;
+  align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+.verd-lbl {
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.grade-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.grade-btn {
+  cursor: pointer;
+  width: 52px; height: 52px;
+  border-radius: 10px;
+  border: 2px solid var(--border-hi);
+  background: transparent;
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px;
+  color: var(--text-3);
+  transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.grade-btn:hover { border-color: var(--text-2); color: var(--text); transform: translateY(-2px); }
+.grade-btn.g-E { background: var(--gold-dim);  border-color: var(--gold);  color: var(--gold);  box-shadow: 0 0 20px rgba(245,200,66,.15); transform: translateY(-3px); }
+.grade-btn.g-C { background: var(--blue-dim);  border-color: var(--blue);  color: var(--blue);  box-shadow: 0 0 20px rgba(79,163,232,.15); transform: translateY(-3px); }
+.grade-btn.g-A { background: var(--teal-dim);  border-color: var(--teal);  color: var(--teal);  box-shadow: 0 0 20px rgba(0,201,167,.15); transform: translateY(-3px); }
+
+.verdict-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-hi);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 300;
+  padding: 6px 0;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.verdict-input:focus { border-color: var(--teal); }
+.verdict-input::placeholder { color: var(--text-3); font-style: italic; }
+
+/* Progress tracker */
+.prog-block {
+  text-align: center;
+  min-width: 140px;
+}
+
+.prog-lbl {
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.prog-pill {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-3);
+  border: 1px dashed var(--border-hi);
+  transition: all .3s;
+  min-width: 130px;
+  font-weight: 300;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ── Formativa nästa steg ──────────────────────── */
+.ns-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 10px 10px 0;
+  padding: 22px 24px;
+}
+
+.ns-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ns-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.ns-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.ns-col-lbl {
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--blue);
+  font-weight: 600;
+  margin-bottom: 8px;
+  opacity: .8;
+}
+
+.ns-col textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 300;
+  resize: vertical;
+  min-height: 72px;
+  outline: none;
+  line-height: 1.6;
+}
+
+.ns-col textarea::placeholder { color: var(--text-3); font-style: italic; }
+
+/* ── Koppling till kunskapskrav ────────────────── */
+.kk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.kk-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  transition: border-color .2s;
+}
+
+.kk-card:focus-within { border-color: var(--border-hi); }
+
+.kk-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.kk-num {
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.kk-check {
+  width: 20px; height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid var(--border-hi);
+  background: transparent;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: transparent;
+}
+
+.kk-check.checked {
+  background: var(--teal-dim);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.kk-text {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-2);
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.kk-note {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px 9px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 300;
+  resize: vertical;
+  min-height: 46px;
+  outline: none;
+  line-height: 1.5;
+  transition: border-color .2s;
+}
+
+.kk-note:focus { border-color: var(--border-hi); }
+.kk-note::placeholder { color: var(--text-3); font-style: italic; }
+
+/* ── Interna anteckningar ──────────────────────── */
+.internal-wrap {
+  background: rgba(192,57,43,.04);
+  border: 1px solid rgba(192,57,43,.18);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+.int-lbl {
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--coral);
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.int-ta {
+  width: 100%;
+  background: rgba(255,255,255,.7);
+  border: 1px solid rgba(192,57,43,.18);
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 300;
+  resize: vertical;
+  min-height: 90px;
+  outline: none;
+  line-height: 1.75;
+  transition: border-color .2s;
+}
+
+.int-ta:focus { border-color: rgba(192,57,43,.4); background: #fff; }
+.int-ta::placeholder { color: var(--text-3); font-style: italic; }
+
+/* ── Frågbedömning ─────────────────────────────── */
+.qb-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qb-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.qb-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 20px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.qb-num {
+  flex-shrink: 0;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--teal-dim);
+  border: 1.5px solid rgba(0,152,160,.3);
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 2px;
+}
+
+.qb-title-wrap {}
+
+.qb-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
+.qb-instr {
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.qb-body {
+  padding: 16px 20px;
+}
+
+.qb-subq {
+  margin-bottom: 14px;
+}
+
+.qb-subq:last-child { margin-bottom: 0; }
+
+.qb-subq-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+
+.qb-subq-text {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-2);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* Rubric table inside each question */
+.rubric-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+}
+
+.rubric-table th {
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+}
+
+.rubric-table th.rh-crit {
+  text-align: left;
+  width: 28%;
+  background: #1a2540;
+  color: white;
+}
+
+.rubric-table th.rh-E { background: var(--gold-dim);  color: var(--gold);  border-color: rgba(176,120,0,.2); }
+.rubric-table th.rh-C { background: var(--blue-dim);  color: var(--blue);  border-color: rgba(42,114,195,.2); }
+.rubric-table th.rh-A { background: var(--teal-dim);  color: var(--teal);  border-color: rgba(0,152,160,.2); }
+
+.rubric-table td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+  color: var(--text-2);
+  font-weight: 300;
+  font-size: 11.5px;
+}
+
+.rubric-table td.rh-crit-cell {
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 11px;
+}
+
+.rubric-table tbody tr:nth-child(even) td { background: var(--surface); }
+.rubric-table tbody tr:nth-child(even) td.rh-crit-cell { background: #eceef2; }
+
+/* Clickable rubric cells */
+.rubric-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 300;
+  color: var(--text-3);
+  line-height: 1.5;
+  transition: color .15s;
+}
+
+.rubric-btn:hover { color: var(--text); }
+
+.rubric-btn .rdot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  margin-right: 6px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.rubric-btn.rsel .rdot { background: currentColor; }
+
+.rubric-btn.rsel-E { color: var(--gold); font-weight: 500; }
+.rubric-btn.rsel-C { color: var(--blue); font-weight: 500; }
+.rubric-btn.rsel-A { color: var(--teal); font-weight: 500; }
+
+td.ractive-E { background: rgba(176,120,0,.06) !important; }
+td.ractive-C { background: rgba(42,114,195,.06) !important; }
+td.ractive-A { background: rgba(0,152,160,.06) !important; }
+
+/* Points & level strip */
+.qb-level-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.qb-pts-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-right: 4px;
+}
+
+.pts-btn {
+  cursor: pointer;
+  border: 1.5px solid var(--border-hi);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  transition: all .15s;
+}
+
+.pts-btn:hover { border-color: var(--text-2); color: var(--text); }
+.pts-btn.pts-sel { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+.qb-comment-wrap {
+  flex: 1;
+  min-width: 200px;
+}
+
+.qb-comment {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  padding: 7px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--text);
+  resize: vertical;
+  min-height: 36px;
+  outline: none;
+  line-height: 1.5;
+  transition: border-color .2s;
+}
+
+.qb-comment:focus { border-color: var(--border-hi); }
+.qb-comment::placeholder { color: var(--text-3); font-style: italic; }
+
+/* ── Kunskapskravsmatris ───────────────────────── */
+.matrix-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.matrix-table th,
+.matrix-table td {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  font-weight: 300;
+  vertical-align: top;
+  border: 1px solid var(--border);
+  line-height: 1.55;
+}
+
+.matrix-table thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 10px 14px;
+  width: 20%;
+}
+
+.matrix-table th.col-criterion {
+  width: 40%;
+  text-align: left;
+  background: #1a2540;
+  color: white;
+}
+
+.matrix-table th.col-E {
+  background: var(--gold-dim);
+  color: var(--gold);
+  border-color: rgba(176,120,0,.2);
+}
+
+.matrix-table th.col-C {
+  background: var(--blue-dim);
+  color: var(--blue);
+  border-color: rgba(42,114,195,.2);
+}
+
+.matrix-table th.col-A {
+  background: var(--teal-dim);
+  color: var(--teal);
+  border-color: rgba(0,152,160,.2);
+}
+
+.matrix-table tbody tr:nth-child(even) td {
+  background: var(--surface);
+}
+
+.matrix-table tbody tr:nth-child(odd) td {
+  background: var(--card);
+}
+
+.matrix-table td.crit-label {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface) !important;
+}
+
+.matrix-table td.level-E { border-left: 3px solid var(--gold); }
+.matrix-table td.level-C { border-left: 3px solid var(--blue); }
+.matrix-table td.level-A { border-left: 3px solid var(--teal); }
+
+.matrix-active-E { background: rgba(176,120,0,.07) !important; }
+.matrix-active-C { background: rgba(42,114,195,.07) !important; }
+.matrix-active-A { background: rgba(0,152,160,.07) !important; }
+
+.matrix-cell-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 300;
+  color: var(--text-2);
+  line-height: 1.55;
+  transition: color .15s;
+}
+
+.matrix-cell-btn:hover { color: var(--text); }
+.matrix-cell-btn.selected { color: var(--text); font-weight: 500; }
+
+.matrix-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  margin-right: 7px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.matrix-cell-btn.selected .matrix-dot { background: currentColor; }
+
+.matrix-cell-btn.col-E-btn { color: var(--text-3); }
+.matrix-cell-btn.col-E-btn:hover,
+.matrix-cell-btn.col-E-btn.selected { color: var(--gold); }
+
+.matrix-cell-btn.col-C-btn { color: var(--text-3); }
+.matrix-cell-btn.col-C-btn:hover,
+.matrix-cell-btn.col-C-btn.selected { color: var(--blue); }
+
+.matrix-cell-btn.col-A-btn { color: var(--text-3); }
+.matrix-cell-btn.col-A-btn:hover,
+.matrix-cell-btn.col-A-btn.selected { color: var(--teal); }
+
+.matrix-summary {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.matrix-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  background: var(--surface);
+}
+
+.matrix-tag.tag-E { background: var(--gold-dim); border-color: rgba(176,120,0,.3); color: var(--gold); }
+.matrix-tag.tag-C { background: var(--blue-dim); border-color: rgba(42,114,195,.3); color: var(--blue); }
+.matrix-tag.tag-A { background: var(--teal-dim); border-color: rgba(0,152,160,.3);  color: var(--teal); }
+
+/* ── Action bar ────────────────────────────────── */
+.action-bar {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+}
+
+.btn {
+  cursor: pointer;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  transition: all .2s;
+  letter-spacing: .02em;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  color: var(--text-2);
+}
+
+.btn-ghost:hover { border-color: var(--text-2); color: var(--text); }
+
+.btn-primary {
+  background: var(--teal);
+  color: #0f1117;
+  font-weight: 700;
+  box-shadow: 0 0 24px rgba(0,201,167,.2);
+}
+
+.btn-primary:hover { box-shadow: 0 0 32px rgba(0,201,167,.35); transform: translateY(-1px); }
+
+/* ── Divider ───────────────────────────────────── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+/* ── Print ─────────────────────────────────────── */
+@media print {
+  body {
+    background: white !important;
+    color: #111 !important;
+    background-image: none !important;
+  }
+  .page { padding: 24px !important; }
+  .action-bar, .chips { display: none !important; }
+  .comp-card, .fb-panel, .narrative-wrap, .kk-card,
+  .ns-wrap, .ns-col, .verdict-grid, .internal-wrap {
+    background: #f8f8f8 !important;
+    border-color: #ccc !important;
+    color: #111 !important;
+  }
+  textarea, input { color: #111 !important; background: white !important; border-color: #ccc !important; }
+  .doc-title, .section-label, .fb-panel-title, .ns-title { color: #111 !important; }
+  .eyebrow, .narrative-lbl, .int-lbl, .kk-num, .ns-col-lbl, .verd-lbl, .comp-tag { color: #555 !important; }
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ── Animate in ────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page > * {
+  animation: fadeUp .5s ease both;
+}
+
+.page > *:nth-child(1) { animation-delay: .05s; }
+.page > *:nth-child(2) { animation-delay: .10s; }
+.page > *:nth-child(3) { animation-delay: .15s; }
+.page > *:nth-child(4) { animation-delay: .20s; }
+.page > *:nth-child(5) { animation-delay: .25s; }
+.page > *:nth-child(6) { animation-delay: .30s; }
+.page > *:nth-child(7) { animation-delay: .35s; }
+.page > *:nth-child(8) { animation-delay: .40s; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ──────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-title">Elever</div>
+      <div class="sidebar-add">
+        <input class="sidebar-input" id="newNameInput" type="text"
+               placeholder="Elevens namn…" maxlength="60">
+        <button class="sidebar-add-btn" id="addStudentBtn" title="Lägg till elev">+</button>
+      </div>
+    </div>
+    <div class="sidebar-list" id="studentList">
+      <div class="sidebar-empty" id="sidebarEmpty">Inga elever ännu</div>
+    </div>
+    <div class="sidebar-footer">
+      <span class="save-indicator" id="saveIndicator">✓ Sparat</span>
+      <span id="studentCount" style="color:var(--text-3)"></span>
+      <button onclick="exportAllStudents()" style="
+        margin-top:8px;
+        width:100%;
+        cursor:pointer;
+        background:transparent;
+        border:1px solid var(--border-hi);
+        border-radius:6px;
+        padding:7px 10px;
+        font-family:'DM Sans',sans-serif;
+        font-size:11px;
+        font-weight:600;
+        color:var(--text-3);
+        transition:all .2s;
+        letter-spacing:.03em;
+      "
+      onmouseover="this.style.borderColor='var(--teal)';this.style.color='var(--teal)'"
+      onmouseout="this.style.borderColor='var(--border-hi)';this.style.color='var(--text-3)'"
+      >⬇ Exportera alla elever</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ─────────────────────────────────── -->
+<div class="page">
+
+  <!-- ── HEADER ──────────────────────────────────── -->
+  <header class="header">
+    <div>
+      <div class="eyebrow">Samhällskunskap · Bedömningsdokument · Åk 9</div>
+      <div class="doc-title">Globalisering,<br><em>global &amp; samhällsekonomi</em></div>
+      <div class="doc-sub">Summativ &amp; formativ återkoppling — lärardokument</div>
+    </div>
+    <div class="header-badge">
+      <div class="badge-pill">SHK 9</div>
+      <div class="badge-date" id="datestamp"></div>
+    </div>
+  </header>
+
+  <!-- ── META ─────────────────────────────────────── -->
+  <div class="meta-strip">
+    <div class="meta-field">
+      <label>Elevens namn</label>
+      <input type="text" placeholder="Förnamn Efternamn">
+    </div>
+    <div class="meta-field">
+      <label>Klass</label>
+      <input type="text" placeholder="9A">
+    </div>
+    <div class="meta-field">
+      <label>Uppgift / moment</label>
+      <input type="text" placeholder="t.ex. Global ekonomi – prov">
+    </div>
+    <div class="meta-field">
+      <label>Datum</label>
+      <input type="date" id="dateInput">
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- §1 · FRÅGBEDÖMNING PER UPPGIFT              -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="section-head">
+    <span class="section-num">§1</span>
+    <span class="section-label">Bedömning per fråga <span class="section-sub">Klicka på nivå i rubrik-tabellen, sätt poäng och lägg till kommentar</span></span>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="qb-wrap">
+
+    <!-- ── Fråga 1 ─────────────────────────────── -->
+    <div class="qb-card">
+      <div class="qb-header">
+        <div class="qb-num">1</div>
+        <div class="qb-title-wrap">
+          <div class="qb-title">Vinnare och förlorare i den globala ekonomin</div>
+          <div class="qb-instr">Ge exempel och förklaringar, använd rätt begrepp. Resonera i flera led (A→B→C). Problematisera gärna: finns det oönskade konsekvenser av att vara "vinnare"/"förlorare"? Max 300 ord.</div>
+        </div>
+      </div>
+      <div class="qb-body">
+
+        <!-- Delfråga a -->
+        <div class="qb-subq">
+          <div class="qb-subq-label">a) Minst två vinnare</div>
+          <div class="qb-subq-text">Beskriv minst två exempel på vinnare – kan vara länder eller grupper.</div>
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th class="rh-crit">Kriterium</th>
+                <th class="rh-E">E – Grundläggande</th>
+                <th class="rh-C">C – Godtagbart</th>
+                <th class="rh-A">A – Välutvecklat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rh-crit-cell">Exempel på vinnare</td>
+                <td><button class="rubric-btn" data-q="1a" data-r="1" data-l="E"><span class="rdot"></span>Namnger minst ett vinnande land/grupp utan tydlig förklaring</button></td>
+                <td><button class="rubric-btn" data-q="1a" data-r="1" data-l="C"><span class="rdot"></span>Ger två exempel med förklaring om varför de är vinnare</button></td>
+                <td><button class="rubric-btn" data-q="1a" data-r="1" data-l="A"><span class="rdot"></span>Ger två väl utvecklade exempel med flerstegig förklaring och begrepp</button></td>
+              </tr>
+              <tr>
+                <td class="rh-crit-cell">Resonemang &amp; begrepp</td>
+                <td><button class="rubric-btn" data-q="1a" data-r="2" data-l="E"><span class="rdot"></span>Enkelt resonemang, få eller inga ämnesbegrepp</button></td>
+                <td><button class="rubric-btn" data-q="1a" data-r="2" data-l="C"><span class="rdot"></span>Utvecklat resonemang, använder relevanta begrepp korrekt</button></td>
+                <td><button class="rubric-btn" data-q="1a" data-r="2" data-l="A"><span class="rdot"></span>Välutvecklat resonemang i flera led med problematisering och korrekt begreppsanvändning</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Delfråga b -->
+        <div class="qb-subq">
+          <div class="qb-subq-label">b) Minst två förlorare</div>
+          <div class="qb-subq-text">Beskriv minst två exempel på förlorare – kan vara länder eller grupper.</div>
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th class="rh-crit">Kriterium</th>
+                <th class="rh-E">E – Grundläggande</th>
+                <th class="rh-C">C – Godtagbart</th>
+                <th class="rh-A">A – Välutvecklat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rh-crit-cell">Exempel på förlorare</td>
+                <td><button class="rubric-btn" data-q="1b" data-r="1" data-l="E"><span class="rdot"></span>Namnger minst ett förlorande land/grupp utan tydlig förklaring</button></td>
+                <td><button class="rubric-btn" data-q="1b" data-r="1" data-l="C"><span class="rdot"></span>Ger två exempel med förklaring om varför de är förlorare</button></td>
+                <td><button class="rubric-btn" data-q="1b" data-r="1" data-l="A"><span class="rdot"></span>Ger två väl utvecklade exempel med flerstegig förklaring och begrepp</button></td>
+              </tr>
+              <tr>
+                <td class="rh-crit-cell">Problematisering</td>
+                <td><button class="rubric-btn" data-q="1b" data-r="2" data-l="E"><span class="rdot"></span>Beskriver enkelt utan att problematisera</button></td>
+                <td><button class="rubric-btn" data-q="1b" data-r="2" data-l="C"><span class="rdot"></span>Antyder oönskade konsekvenser eller komplexitet</button></td>
+                <td><button class="rubric-btn" data-q="1b" data-r="2" data-l="A"><span class="rdot"></span>Problematiserar tydligt: konsekvenser av att vara vinnare/förlorare diskuteras nyanserat</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <div class="qb-level-strip">
+        <span class="qb-pts-label">Poäng fråga 1:</span>
+        <button class="pts-btn" data-q="q1" data-p="1">1</button>
+        <button class="pts-btn" data-q="q1" data-p="2">2</button>
+        <button class="pts-btn" data-q="q1" data-p="3">3</button>
+        <button class="pts-btn" data-q="q1" data-p="4">4</button>
+        <button class="pts-btn" data-q="q1" data-p="5">5</button>
+        <button class="pts-btn" data-q="q1" data-p="6">6</button>
+        <div class="qb-comment-wrap">
+          <textarea class="qb-comment" placeholder="Kommentar till eleven om denna fråga…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Fråga 2 ─────────────────────────────── -->
+    <div class="qb-card">
+      <div class="qb-header">
+        <div class="qb-num">2</div>
+        <div class="qb-title-wrap">
+          <div class="qb-title">Komparativa fördelar</div>
+          <div class="qb-instr">Ge exempel och förklaringar, använd rätt begrepp. Max 150 ord.</div>
+        </div>
+      </div>
+      <div class="qb-body">
+
+        <div class="qb-subq">
+          <div class="qb-subq-label">a) Komparativ fördel – afrikanskt land</div>
+          <div class="qb-subq-text">Ge förslag på komparativa fördelar som ett afrikanskt land har. Förklara vad begreppet <em>komparativ fördel</em> innebär och förklara ditt exempel.</div>
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th class="rh-crit">Kriterium</th>
+                <th class="rh-E">E – Grundläggande</th>
+                <th class="rh-C">C – Godtagbart</th>
+                <th class="rh-A">A – Välutvecklat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rh-crit-cell">Begreppsdefinition</td>
+                <td><button class="rubric-btn" data-q="2a" data-r="1" data-l="E"><span class="rdot"></span>Förklarar begreppet komparativ fördel på ett enkelt eller delvis korrekt sätt</button></td>
+                <td><button class="rubric-btn" data-q="2a" data-r="1" data-l="C"><span class="rdot"></span>Förklarar korrekt vad komparativ fördel innebär med eget exempel</button></td>
+                <td><button class="rubric-btn" data-q="2a" data-r="1" data-l="A"><span class="rdot"></span>Förklarar korrekt och nyanserat, kopplar tydligt till strukturella faktorer</button></td>
+              </tr>
+              <tr>
+                <td class="rh-crit-cell">Afrikanskt exempel</td>
+                <td><button class="rubric-btn" data-q="2a" data-r="2" data-l="E"><span class="rdot"></span>Ger ett relevant exempel men utan förklaring till varför det är en komparativ fördel</button></td>
+                <td><button class="rubric-btn" data-q="2a" data-r="2" data-l="C"><span class="rdot"></span>Ger ett konkret exempel med förklaring kopplat till begreppet</button></td>
+                <td><button class="rubric-btn" data-q="2a" data-r="2" data-l="A"><span class="rdot"></span>Ger ett väl utvecklat exempel med förklaring, kopplat till globalisering och handel</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <div class="qb-level-strip">
+        <span class="qb-pts-label">Poäng fråga 2:</span>
+        <button class="pts-btn" data-q="q2" data-p="1">1</button>
+        <button class="pts-btn" data-q="q2" data-p="2">2</button>
+        <button class="pts-btn" data-q="q2" data-p="3">3</button>
+        <div class="qb-comment-wrap">
+          <textarea class="qb-comment" placeholder="Kommentar till eleven om denna fråga…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Fråga 3 ─────────────────────────────── -->
+    <div class="qb-card">
+      <div class="qb-header">
+        <div class="qb-num">3</div>
+        <div class="qb-title-wrap">
+          <div class="qb-title">Globaliseringen – den svenska arbetaren, konsumenten och Kina</div>
+          <div class="qb-instr">Beskriv hur globaliseringen påverkar den svenska arbetaren och konsumenten specifikt gällande handeln med Kina. Skriv tre konsekvenser (för båda). Använd gärna: sysselsättning, konkurrens, globalisering, handel, import, export, multinationella företag. Max 300 ord.</div>
+        </div>
+      </div>
+      <div class="qb-body">
+
+        <div class="qb-subq">
+          <div class="qb-subq-label">Tre konsekvenser – arbetare &amp; konsument</div>
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th class="rh-crit">Kriterium</th>
+                <th class="rh-E">E – Grundläggande</th>
+                <th class="rh-C">C – Godtagbart</th>
+                <th class="rh-A">A – Välutvecklat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="rh-crit-cell">Konsekvenser för arbetaren</td>
+                <td><button class="rubric-btn" data-q="3" data-r="1" data-l="E"><span class="rdot"></span>Nämner en konsekvens för arbetaren, t.ex. hot om jobb, utan fördjupning</button></td>
+                <td><button class="rubric-btn" data-q="3" data-r="1" data-l="C"><span class="rdot"></span>Beskriver tydlig konsekvens för arbetaren med förklaring (t.ex. konkurrens om sysselsättning)</button></td>
+                <td><button class="rubric-btn" data-q="3" data-r="1" data-l="A"><span class="rdot"></span>Förklarar flerstegigt hur handeln med Kina påverkar sysselsättning och arbetsvillkor i Sverige</button></td>
+              </tr>
+              <tr>
+                <td class="rh-crit-cell">Konsekvenser för konsumenten</td>
+                <td><button class="rubric-btn" data-q="3" data-r="2" data-l="E"><span class="rdot"></span>Nämner en konsekvens för konsumenten, t.ex. billigare varor, utan fördjupning</button></td>
+                <td><button class="rubric-btn" data-q="3" data-r="2" data-l="C"><span class="rdot"></span>Beskriver tydlig konsekvens för konsumenten med förklaring (t.ex. lägre priser via import)</button></td>
+                <td><button class="rubric-btn" data-q="3" data-r="2" data-l="A"><span class="rdot"></span>Förklarar flerstegigt hur importen från Kina påverkar köpkraft, utbud och konsumtionsmönster</button></td>
+              </tr>
+              <tr>
+                <td class="rh-crit-cell">Begreppsanvändning</td>
+                <td><button class="rubric-btn" data-q="3" data-r="3" data-l="E"><span class="rdot"></span>Använder ett eller inga av de angivna begreppen</button></td>
+                <td><button class="rubric-btn" data-q="3" data-r="3" data-l="C"><span class="rdot"></span>Använder 2–3 relevanta begrepp korrekt i sammanhanget</button></td>
+                <td><button class="rubric-btn" data-q="3" data-r="3" data-l="A"><span class="rdot"></span>Använder flertalet begrepp korrekt och integrerat i resonemangen</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+      <div class="qb-level-strip">
+        <span class="qb-pts-label">Poäng fråga 3:</span>
+        <button class="pts-btn" data-q="q3" data-p="1">1</button>
+        <button class="pts-btn" data-q="q3" data-p="2">2</button>
+        <button class="pts-btn" data-q="q3" data-p="3">3</button>
+        <button class="pts-btn" data-q="q3" data-p="4">4</button>
+        <button class="pts-btn" data-q="q3" data-p="5">5</button>
+        <button class="pts-btn" data-q="q3" data-p="6">6</button>
+        <div class="qb-comment-wrap">
+          <textarea class="qb-comment" placeholder="Kommentar till eleven om denna fråga…"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /qb-wrap -->
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- §2 · STYRKOR & UTVECKLING                   -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="section-head">
+    <span class="section-num">§2</span>
+    <span class="section-label">Styrkor &amp; utvecklingsområden <span class="section-sub">Formativ återkoppling – formad för eleven</span></span>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="fb-duo">
+
+    <div class="fb-panel pos">
+      <div class="fb-panel-head">
+        <div class="fb-icon">✦</div>
+        <div class="fb-panel-title">Det här visar du väl</div>
+      </div>
+      <div class="fb-panel-sub">Konkreta styrkor — vad eleven faktiskt gjort</div>
+      <textarea class="fb-ta" placeholder="T.ex. Du visar god förståelse för hur multinationella företag fungerar och ger konkreta exempel som Volvo och H&amp;M. Du kopplar ekonomisk globalisering till ökad handel och frihandelsavtal på ett tydligt sätt…"></textarea>
+      <div class="chips">
+        <span class="chip" data-t="pos">använder ekonomiska begrepp korrekt</span>
+        <span class="chip" data-t="pos">ger konkreta länder- och företagsexempel</span>
+        <span class="chip" data-t="pos">kopplar orsak till konsekvens</span>
+        <span class="chip" data-t="pos">resonerar om för- och nackdelar</span>
+        <span class="chip" data-t="pos">visar nyanserat perspektiv</span>
+        <span class="chip" data-t="pos">kopplar till aktuella händelser</span>
+        <span class="chip" data-t="pos">tar väl underbyggd ståndpunkt</span>
+      </div>
+    </div>
+
+    <div class="fb-panel dev">
+      <div class="fb-panel-head">
+        <div class="fb-icon">→</div>
+        <div class="fb-panel-title">Här kan du växa</div>
+      </div>
+      <div class="fb-panel-sub">Tydliga och framåtsyftande förbättringsområden</div>
+      <textarea class="fb-ta" placeholder="T.ex. Du beskriver vad globalisering är men förklarar sällan varför det ser ut som det gör. Nästa steg är att träna på att sätta faktakunskapen i ett orsakssamband – t.ex. varför leder frihandel till att fattiga länder ibland inte gynnas?…"></textarea>
+      <div class="chips">
+        <span class="chip" data-t="dev">förklara varför – inte bara vad</span>
+        <span class="chip" data-t="dev">nyansera – visa flera perspektiv</span>
+        <span class="chip" data-t="dev">stöd åsikter med faktaargument</span>
+        <span class="chip" data-t="dev">definiera begreppen du använder</span>
+        <span class="chip" data-t="dev">koppla till konkreta länderexempel</span>
+        <span class="chip" data-t="dev">resonera djupare om konsekvenser</span>
+        <span class="chip" data-t="dev">jämför och väg perspektiv mot varandra</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- §2 · KUNSKAPSKRAVSMATRIS                    -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="section-head">
+    <span class="section-num">§3</span>
+    <span class="section-label">Kunskapskravsmatris <span class="section-sub">Klicka för att markera uppnådd nivå per kriterium</span></span>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="matrix-wrap">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th class="col-criterion">Bedömningskriterium</th>
+          <th class="col-E">E – Grundläggande</th>
+          <th class="col-C">C – Godtagbart</th>
+          <th class="col-A">A – Välutvecklat</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Rad 1: Kunskaper -->
+        <tr>
+          <td class="crit-label">Kunskaper om förhållanden &amp; strukturer</td>
+          <td class="level-E">
+            <button class="matrix-cell-btn col-E-btn" data-row="1" data-col="E">
+              <span class="matrix-dot"></span>Visar <strong>grundläggande</strong> kunskaper om förhållanden och strukturer i samhället
+            </button>
+          </td>
+          <td class="level-C">
+            <button class="matrix-cell-btn col-C-btn" data-row="1" data-col="C">
+              <span class="matrix-dot"></span>Visar <strong>goda</strong> kunskaper om förhållanden och strukturer i samhället
+            </button>
+          </td>
+          <td class="level-A">
+            <button class="matrix-cell-btn col-A-btn" data-row="1" data-col="A">
+              <span class="matrix-dot"></span>Visar <strong>mycket goda</strong> kunskaper om förhållanden och strukturer i samhället
+            </button>
+          </td>
+        </tr>
+
+        <!-- Rad 2: Samband -->
+        <tr>
+          <td class="crit-label">Beskriva samband inom &amp; mellan strukturer</td>
+          <td class="level-E">
+            <button class="matrix-cell-btn col-E-btn" data-row="2" data-col="E">
+              <span class="matrix-dot"></span>Beskriver <strong>enkla</strong> samband inom och mellan olika samhällsstrukturer
+            </button>
+          </td>
+          <td class="level-C">
+            <button class="matrix-cell-btn col-C-btn" data-row="2" data-col="C">
+              <span class="matrix-dot"></span>Beskriver <strong>förhållandevis komplexa</strong> samband inom och mellan olika samhällsstrukturer
+            </button>
+          </td>
+          <td class="level-A">
+            <button class="matrix-cell-btn col-A-btn" data-row="2" data-col="A">
+              <span class="matrix-dot"></span>Beskriver <strong>komplexa</strong> samband inom och mellan olika samhällsstrukturer
+            </button>
+          </td>
+        </tr>
+
+        <!-- Rad 3: Individ & grupp -->
+        <tr>
+          <td class="crit-label">Resonera om individers &amp; gruppers påverkan</td>
+          <td class="level-E">
+            <button class="matrix-cell-btn col-E-btn" data-row="3" data-col="E">
+              <span class="matrix-dot"></span>För <strong>enkla</strong> resonemang om hur individer och grupper kan påverka och påverkas av förhållanden och strukturer
+            </button>
+          </td>
+          <td class="level-C">
+            <button class="matrix-cell-btn col-C-btn" data-row="3" data-col="C">
+              <span class="matrix-dot"></span>För <strong>utvecklade</strong> resonemang om hur individer och grupper kan påverka och påverkas av förhållanden och strukturer
+            </button>
+          </td>
+          <td class="level-A">
+            <button class="matrix-cell-btn col-A-btn" data-row="3" data-col="A">
+              <span class="matrix-dot"></span>För <strong>välutvecklade</strong> resonemang om hur individer och grupper kan påverka och påverkas av förhållanden och strukturer
+            </button>
+          </td>
+        </tr>
+
+        <!-- Rad 4: Samhällsfrågor -->
+        <tr>
+          <td class="crit-label">Resonera om samhällsfrågor utifrån kunskaper</td>
+          <td class="level-E">
+            <button class="matrix-cell-btn col-E-btn" data-row="4" data-col="E">
+              <span class="matrix-dot"></span>För <strong>enkla</strong> resonemang om samhällsfrågor utifrån kunskaper om förhållanden och strukturer
+            </button>
+          </td>
+          <td class="level-C">
+            <button class="matrix-cell-btn col-C-btn" data-row="4" data-col="C">
+              <span class="matrix-dot"></span>För <strong>utvecklade</strong> resonemang om samhällsfrågor utifrån kunskaper om förhållanden och strukturer
+            </button>
+          </td>
+          <td class="level-A">
+            <button class="matrix-cell-btn col-A-btn" data-row="4" data-col="A">
+              <span class="matrix-dot"></span>För <strong>välutvecklade</strong> resonemang om samhällsfrågor utifrån kunskaper om förhållanden och strukturer
+            </button>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="matrix-summary" id="matrixSummary">
+    <span style="font-size:11px;color:var(--text-3);font-style:italic;align-self:center;">Markerade nivåer visas här →</span>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- §3 · SUMMATIV NIVÅ                          -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="section-head">
+    <span class="section-num">§4</span>
+    <span class="section-label">Summativ nivå <span class="section-sub">Betygsnivå på uppgiften</span></span>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="verdict-grid">
+    <div>
+      <div class="verd-lbl">Betygsnivå — denna uppgift</div>
+      <div class="grade-row">
+        <button class="grade-btn" data-g="E">E</button>
+        <button class="grade-btn" data-g="C">C</button>
+        <button class="grade-btn" data-g="A">A</button>
+      </div>
+      <input class="verdict-input" type="text"
+        placeholder="Motivering, t.ex. 'Visar E i förmåga B–C. Behöver djupare resonemang och fler konkreta exempel för C'">
+    </div>
+    <div class="prog-block">
+      <div class="prog-lbl">Nästa mål</div>
+      <div class="prog-pill" id="progPill">Välj betyg ←</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- §3 · INTERNA ANTECKNINGAR                   -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="section-head">
+    <span class="section-num">§5</span>
+    <span class="section-label">Interna anteckningar <span class="section-sub">Syns ej för elev</span></span>
+    <span class="section-line"></span>
+  </div>
+
+  <div class="internal-wrap">
+    <div class="int-lbl">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Intern notering — ej till eleven
+    </div>
+    <p class="helper-txt">Kontakt med vårdnadshavare? Stödbehov? Progression jämfört med tidigare moment?</p>
+    <textarea class="int-ta"
+      placeholder="T.ex. Eleven var borta vid genomgången av Kina-avsnittet – kan förklara luckor i kunskapen. Jämfört med förra terminen visar eleven tydlig progression i begreppsanvändning. Planerar uppföljning med EHT."></textarea>
+  </div>
+
+  <!-- ── ACTION BAR ────────────────────────────── -->
+  <div class="action-bar">
+    <button class="btn btn-ghost" onclick="clearAll()">Rensa formulär</button>
+    <button class="btn btn-ghost" onclick="window.print()">🖨 Skriv ut / PDF</button>
+    <button class="btn btn-primary" onclick="copyStudent()">Kopiera elevtext</button>
+  </div>
+
+</div><!-- /page -->
+</div><!-- /app-shell -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let students = [];       // [{id, name}]
+let activeId = null;     // currently selected student id
+const matrixState = {};  // row -> col (for current student)
+let saveTimer = null;
+
+// ═══════════════════════════════════════════════════
+// DATE
+// ═══════════════════════════════════════════════════
+const now = new Date();
+document.getElementById('datestamp').textContent =
+  now.toLocaleDateString('sv-SE', { year:'numeric', month:'long', day:'numeric' });
+
+// ═══════════════════════════════════════════════════
+// COLLECT / RESTORE FORM STATE
+// ═══════════════════════════════════════════════════
+function collectFormData() {
+  const data = {};
+
+  // Text inputs & textareas
+  document.querySelectorAll('input[type="text"], input[type="date"], textarea').forEach((el, i) => {
+    const key = el.dataset.fkey || `field_${i}`;
+    el.dataset.fkey = key;
+    data[key] = el.value;
+  });
+
+  // Level buttons (förmåga)
+  const lvlSel = [];
+  document.querySelectorAll('.lvl-btn.on-E, .lvl-btn.on-C, .lvl-btn.on-A').forEach(b =>
+    lvlSel.push({ c: b.dataset.c, l: b.dataset.l }));
+  data._lvl = lvlSel;
+
+  // KK checkboxes
+  const kkSel = [];
+  document.querySelectorAll('.kk-check.checked').forEach(b => kkSel.push(b.dataset.id));
+  data._kk = kkSel;
+
+  // Grade button
+  const gBtn = document.querySelector('.grade-btn[class*="g-"]');
+  data._grade = gBtn ? gBtn.dataset.g : null;
+
+  // Points buttons
+  const ptsSel = [];
+  document.querySelectorAll('.pts-btn.pts-sel').forEach(b =>
+    ptsSel.push({ q: b.dataset.q, p: b.dataset.p }));
+  data._pts = ptsSel;
+
+  // Rubric buttons
+  const rubSel = [];
+  document.querySelectorAll('.rubric-btn.rsel').forEach(b =>
+    rubSel.push({ q: b.dataset.q, r: b.dataset.r, l: b.dataset.l }));
+  data._rub = rubSel;
+
+  // Matrix
+  data._matrix = { ...matrixState };
+
+  return data;
+}
+
+function restoreFormData(data) {
+  if (!data) return;
+
+  // Text fields
+  document.querySelectorAll('input[type="text"], input[type="date"], textarea').forEach((el, i) => {
+    const key = el.dataset.fkey || `field_${i}`;
+    el.dataset.fkey = key;
+    if (data[key] !== undefined) el.value = data[key];
+  });
+
+  // Level buttons
+  document.querySelectorAll('.lvl-btn').forEach(b =>
+    b.classList.remove('on-E','on-C','on-A'));
+  document.querySelectorAll('.lvl-status').forEach(s => s.textContent = 'Ej bedömd');
+  (data._lvl || []).forEach(({ c, l }) => {
+    const btn = document.querySelector(`.lvl-btn[data-c="${c}"][data-l="${l}"]`);
+    if (btn) {
+      btn.classList.add(`on-${l}`);
+      const stat = btn.closest('.lvl-row')?.querySelector('.lvl-status');
+      const m = { E:'Grundläggande', C:'Välutvecklad', A:'Avancerad' };
+      if (stat) stat.textContent = m[l];
+    }
+  });
+
+  // KK checkboxes
+  document.querySelectorAll('.kk-check').forEach(b => {
+    b.classList.remove('checked');
+    b.setAttribute('aria-checked','false');
+  });
+  (data._kk || []).forEach(id => {
+    const b = document.querySelector(`.kk-check[data-id="${id}"]`);
+    if (b) { b.classList.add('checked'); b.setAttribute('aria-checked','true'); }
+  });
+
+  // Grade button
+  document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('g-E','g-C','g-A'));
+  const pill = document.getElementById('progPill');
+  if (data._grade) {
+    const btn = document.querySelector(`.grade-btn[data-g="${data._grade}"]`);
+    if (btn) btn.classList.add(`g-${data._grade}`);
+    const nextMsg = { E:'→ Sikta mot C-nivå', C:'→ Sikta mot A-nivå', A:'→ Behåll A-nivån!' };
+    const nextCol = { E:'var(--gold)', C:'var(--blue)', A:'var(--teal)' };
+    pill.textContent = nextMsg[data._grade];
+    pill.style.color = nextCol[data._grade];
+    pill.style.borderColor = nextCol[data._grade];
+    pill.style.borderStyle = 'solid';
+  } else {
+    pill.textContent = 'Välj betyg ←';
+    pill.style = '';
+  }
+
+  // Points
+  document.querySelectorAll('.pts-btn').forEach(b => b.classList.remove('pts-sel'));
+  (data._pts || []).forEach(({ q, p }) => {
+    const b = document.querySelector(`.pts-btn[data-q="${q}"][data-p="${p}"]`);
+    if (b) b.classList.add('pts-sel');
+  });
+
+  // Rubric
+  document.querySelectorAll('.rubric-btn').forEach(b => {
+    b.classList.remove('rsel','rsel-E','rsel-C','rsel-A');
+    b.closest('td').classList.remove('ractive-E','ractive-C','ractive-A');
+  });
+  (data._rub || []).forEach(({ q, r, l }) => {
+    const b = document.querySelector(`.rubric-btn[data-q="${q}"][data-r="${r}"][data-l="${l}"]`);
+    if (b) {
+      b.classList.add('rsel', `rsel-${l}`);
+      b.closest('td').classList.add(`ractive-${l}`);
+    }
+  });
+
+  // Matrix
+  Object.keys(matrixState).forEach(k => delete matrixState[k]);
+  Object.assign(matrixState, data._matrix || {});
+  applyMatrixUI();
+  updateMatrixSummary();
+}
+
+function clearForm() {
+  document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+  document.getElementById('dateInput').valueAsDate = new Date();
+  document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('on-E','on-C','on-A'));
+  document.querySelectorAll('.lvl-status').forEach(s => s.textContent = 'Ej bedömd');
+  document.querySelectorAll('.kk-check').forEach(b => {
+    b.classList.remove('checked'); b.setAttribute('aria-checked','false');
+  });
+  document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('g-E','g-C','g-A'));
+  const pill = document.getElementById('progPill');
+  pill.textContent = 'Välj betyg ←'; pill.style = '';
+  document.querySelectorAll('.pts-btn').forEach(b => b.classList.remove('pts-sel'));
+  document.querySelectorAll('.rubric-btn').forEach(b => {
+    b.classList.remove('rsel','rsel-E','rsel-C','rsel-A');
+    b.closest('td').classList.remove('ractive-E','ractive-C','ractive-A');
+  });
+  document.querySelectorAll('.matrix-cell-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.closest('td').classList.remove('matrix-active-E','matrix-active-C','matrix-active-A');
+  });
+  Object.keys(matrixState).forEach(k => delete matrixState[k]);
+  updateMatrixSummary();
+}
+
+// ═══════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════
+async function loadStudents() {
+  try {
+    const raw = localStorage.getItem('shk_students');
+    students = raw ? JSON.parse(raw) : [];
+  } catch(e) { students = []; }
+  renderSidebar();
+  if (students.length > 0) {
+    await selectStudent(students[0].id);
+  }
+}
+
+async function saveStudents() {
+  try {
+    localStorage.setItem('shk_students', JSON.stringify(students));
+  } catch(e) {}
+}
+
+async function saveCurrentStudent() {
+  if (!activeId) return;
+  const data = collectFormData();
+  const gBtn = document.querySelector('.grade-btn[class*="g-"]');
+  data._gradeVal = gBtn ? gBtn.dataset.g : null;
+  try {
+    localStorage.setItem(`shk_student_${activeId}`, JSON.stringify(data));
+  } catch(e) {}
+  updateStudentBadge(activeId, data._gradeVal);
+  flashSave();
+}
+
+async function loadStudentData(id) {
+  try {
+    const raw = localStorage.getItem(`shk_student_${id}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+async function deleteStudentData(id) {
+  try { localStorage.removeItem(`shk_student_${id}`); } catch(e) {}
+}
+
+function flashSave() {
+  const el = document.getElementById('saveIndicator');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ═══════════════════════════════════════════════════
+// SIDEBAR RENDER
+// ═══════════════════════════════════════════════════
+function renderSidebar() {
+  const list = document.getElementById('studentList');
+  const empty = document.getElementById('sidebarEmpty');
+  const count = document.getElementById('studentCount');
+
+  // Clear existing items (keep empty placeholder)
+  list.querySelectorAll('.student-item').forEach(el => el.remove());
+
+  count.textContent = students.length > 0 ? `${students.length} elev${students.length !== 1 ? 'er' : ''}` : '';
+  empty.style.display = students.length === 0 ? 'block' : 'none';
+
+  students.forEach(({ id, name, grade }) => {
+    const item = document.createElement('div');
+    item.className = 'student-item' + (id === activeId ? ' active' : '');
+    item.dataset.id = id;
+
+    const gradeEl = document.createElement('span');
+    gradeEl.className = `student-grade${grade ? ` has-grade g${grade}` : ''}`;
+    gradeEl.textContent = grade || '';
+
+    const btn = document.createElement('button');
+    btn.className = 'student-btn';
+    btn.textContent = name;
+    btn.addEventListener('click', () => selectStudent(id));
+
+    const del = document.createElement('button');
+    del.className = 'student-del';
+    del.title = 'Ta bort elev';
+    del.textContent = '×';
+    del.addEventListener('click', e => { e.stopPropagation(); removeStudent(id, name); });
+
+    item.append(btn, gradeEl, del);
+    list.appendChild(item);
+  });
+}
+
+function updateStudentBadge(id, grade) {
+  const student = students.find(s => s.id === id);
+  if (student) student.grade = grade;
+  const item = document.querySelector(`.student-item[data-id="${id}"]`);
+  if (!item) return;
+  const badge = item.querySelector('.student-grade');
+  if (!badge) return;
+  if (grade) {
+    badge.className = `student-grade has-grade g${grade}`;
+    badge.textContent = grade;
+  } else {
+    badge.className = 'student-grade';
+    badge.textContent = '';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// STUDENT ACTIONS
+// ═══════════════════════════════════════════════════
+async function selectStudent(id) {
+  // Save current before switching
+  if (activeId && activeId !== id) {
+    await saveCurrentStudent();
+  }
+  activeId = id;
+
+  // Update sidebar active state
+  document.querySelectorAll('.student-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.id === id));
+
+  // Load data
+  const data = await loadStudentData(id);
+  clearForm();
+  if (data) {
+    restoreFormData(data);
+  } else {
+    // New student – pre-fill name in meta field
+    const student = students.find(s => s.id === id);
+    if (student) {
+      const nameField = document.querySelector('.meta-field input[type="text"]');
+      if (nameField) nameField.value = student.name;
+    }
+    document.getElementById('dateInput').valueAsDate = new Date();
+  }
+
+  // Scroll to top
+  document.querySelector('.page').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function addStudent() {
+  const input = document.getElementById('newNameInput');
+  const name = input.value.trim();
+  if (!name) return;
+  const id = 'st_' + Date.now();
+  students.push({ id, name, grade: null });
+  saveStudents();
+  input.value = '';
+  renderSidebar();
+  selectStudent(id);
+}
+
+async function removeStudent(id, name) {
+  if (!confirm(`Ta bort ${name}? All bedömningsdata för eleven raderas.`)) return;
+  await deleteStudentData(id);
+  students = students.filter(s => s.id !== id);
+  await saveStudents();
+  if (activeId === id) {
+    activeId = null;
+    clearForm();
+    if (students.length > 0) await selectStudent(students[0].id);
+  }
+  renderSidebar();
+}
+
+// Auto-save on any input change (debounced 1.5s)
+document.querySelector('.page').addEventListener('input', () => {
+  if (!activeId) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveCurrentStudent(), 1500);
+});
+document.querySelector('.page').addEventListener('click', () => {
+  if (!activeId) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveCurrentStudent(), 800);
+});
+
+// Sidebar add button & enter key
+document.getElementById('addStudentBtn').addEventListener('click', addStudent);
+document.getElementById('newNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addStudent();
+});
+
+// ═══════════════════════════════════════════════════
+// LEVEL BUTTONS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.lvl-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const c = btn.dataset.c;
+    document.querySelectorAll(`.lvl-btn[data-c="${c}"]`).forEach(b =>
+      b.classList.remove('on-E','on-C','on-A'));
+    btn.classList.add('on-' + btn.dataset.l);
+    const stat = btn.closest('.lvl-row').querySelector('.lvl-status');
+    const m = { E:'Grundläggande', C:'Välutvecklad', A:'Avancerad' };
+    stat.textContent = m[btn.dataset.l];
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// KK CHECKBOXES
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.kk-check').forEach(box => {
+  const toggle = () => {
+    const on = box.classList.toggle('checked');
+    box.setAttribute('aria-checked', on);
+  };
+  box.addEventListener('click', toggle);
+  box.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// GRADE BUTTONS
+// ═══════════════════════════════════════════════════
+const nextMsg = { E:'→ Sikta mot C-nivå', C:'→ Sikta mot A-nivå', A:'→ Behåll A-nivån!' };
+const nextCol = { E:'var(--gold)', C:'var(--blue)', A:'var(--teal)' };
+document.querySelectorAll('.grade-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('g-E','g-C','g-A'));
+    btn.classList.add('g-' + btn.dataset.g);
+    const pill = document.getElementById('progPill');
+    pill.textContent = nextMsg[btn.dataset.g];
+    pill.style.color = nextCol[btn.dataset.g];
+    pill.style.borderColor = nextCol[btn.dataset.g];
+    pill.style.borderStyle = 'solid';
+    pill.style.background = 'transparent';
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// CHIPS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const panel = chip.closest('.fb-panel');
+    const ta = panel ? panel.querySelector('.fb-ta') : null;
+    if (!ta) return;
+    const txt = chip.textContent.replace(/^\+ /,'');
+    if (ta.value && !ta.value.endsWith(' ') && !ta.value.endsWith('\n')) ta.value += ' ';
+    ta.value += txt + '.';
+    ta.focus();
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// RUBRIC BUTTONS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.rubric-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q, r = btn.dataset.r, l = btn.dataset.l;
+    document.querySelectorAll(`.rubric-btn[data-q="${q}"][data-r="${r}"]`).forEach(b => {
+      b.classList.remove('rsel','rsel-E','rsel-C','rsel-A');
+      b.closest('td').classList.remove('ractive-E','ractive-C','ractive-A');
+    });
+    if (btn.classList.contains('rsel')) {
+      btn.classList.remove('rsel', `rsel-${l}`);
+      btn.closest('td').classList.remove(`ractive-${l}`);
+    } else {
+      btn.classList.add('rsel', `rsel-${l}`);
+      btn.closest('td').classList.add(`ractive-${l}`);
+    }
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// POINTS BUTTONS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.pts-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q;
+    document.querySelectorAll(`.pts-btn[data-q="${q}"]`).forEach(b => b.classList.remove('pts-sel'));
+    btn.classList.add('pts-sel');
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// MATRIX
+// ═══════════════════════════════════════════════════
+const rowLabels = { 1:'Kunskaper', 2:'Samband', 3:'Individ/grupp', 4:'Samhällsfrågor' };
+
+function applyMatrixUI() {
+  document.querySelectorAll('.matrix-cell-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.closest('td').classList.remove('matrix-active-E','matrix-active-C','matrix-active-A');
+  });
+  Object.entries(matrixState).forEach(([row, col]) => {
+    const b = document.querySelector(`.matrix-cell-btn[data-row="${row}"][data-col="${col}"]`);
+    if (b) {
+      b.classList.add('selected');
+      b.closest('td').classList.add(`matrix-active-${col}`);
+    }
+  });
+}
+
+function updateMatrixSummary() {
+  const el = document.getElementById('matrixSummary');
+  const entries = Object.entries(matrixState);
+  if (entries.length === 0) {
+    el.innerHTML = '<span style="font-size:11px;color:var(--text-3);font-style:italic;align-self:center;">Markerade nivåer visas här →</span>';
+    return;
+  }
+  el.innerHTML = entries.map(([row, col]) =>
+    `<span class="matrix-tag tag-${col}">${rowLabels[row]}: ${col}</span>`
+  ).join('');
+}
+
+document.querySelectorAll('.matrix-cell-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const row = btn.dataset.row, col = btn.dataset.col;
+    document.querySelectorAll(`.matrix-cell-btn[data-row="${row}"]`).forEach(b => {
+      b.classList.remove('selected');
+      b.closest('td').classList.remove('matrix-active-E','matrix-active-C','matrix-active-A');
+    });
+    if (matrixState[row] === col) {
+      delete matrixState[row];
+    } else {
+      matrixState[row] = col;
+      btn.classList.add('selected');
+      btn.closest('td').classList.add(`matrix-active-${col}`);
+    }
+    updateMatrixSummary();
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// COPY TO CLIPBOARD
+// ═══════════════════════════════════════════════════
+function copyStudent() {
+  const name  = document.querySelector('.meta-field input[type="text"]')?.value || 'Eleven';
+  const pos   = document.querySelector('.fb-panel.pos .fb-ta')?.value || '';
+  const dev   = document.querySelector('.fb-panel.dev .fb-ta')?.value || '';
+  const full  = document.querySelector('.narrative-ta')?.value || '';
+  const gBtn  = document.querySelector('.grade-btn[class*="g-"]');
+  const grade = gBtn ? gBtn.dataset.g : '–';
+  const lines = [
+    `Återkoppling till: ${name}`,
+    `Betygsnivå på uppgiften: ${grade}`, '',
+    '── Det här visar du väl ─────────────────', pos || '(ej ifyllt)', '',
+    '── Här kan du växa ──────────────────────', dev || '(ej ifyllt)', '',
+    '── Lärarens helhetsbedömning ────────────', full || '(ej ifyllt)',
+  ];
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    const btn = document.querySelector('.btn-primary');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Kopierat!';
+    btn.style.background = '#1a8a6e';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 2400);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// CLEAR ALL (for current student)
+// ═══════════════════════════════════════════════════
+window.clearAll = function() {
+  if (!confirm('Rensa bedömningen för denna elev?')) return;
+  clearForm();
+  if (activeId) {
+    const student = students.find(s => s.id === activeId);
+    if (student) {
+      const nameField = document.querySelector('.meta-field input[type="text"]');
+      if (nameField) nameField.value = student.name;
+    }
+    document.getElementById('dateInput').valueAsDate = new Date();
+    saveCurrentStudent();
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// EXPORT ALL STUDENTS
+// ═══════════════════════════════════════════════════
+async function exportAllStudents() {
+  if (students.length === 0) {
+    alert('Inga elever att exportera ännu.');
+    return;
+  }
+
+  // Save current student first
+  if (activeId) await saveCurrentStudent();
+
+  const exportData = {
+    exportDate: new Date().toLocaleDateString('sv-SE', { year:'numeric', month:'long', day:'numeric' }),
+    exportedAt: new Date().toISOString(),
+    subject: 'Samhällskunskap åk 9 – Globalisering & global ekonomi',
+    students: []
+  };
+
+  for (const student of students) {
+    let data = null;
+    try {
+      const raw = localStorage.getItem(`shk_student_${student.id}`);
+      data = raw ? JSON.parse(raw) : null;
+    } catch(e) {}
+    exportData.students.push({ name: student.name, grade: student.grade || null, data });
+  }
+
+  const json = JSON.stringify(exportData, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `bedomning_shk9_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════
+updateMatrixSummary();
+loadStudents();
+</script>
+</body>
+</html>
