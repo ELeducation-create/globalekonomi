@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hemekonomi</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">💰 Hemekonomi</div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard">Översikt</button>
+      <button class="nav-btn" data-view="transactions">Transaktioner</button>
+      <button class="nav-btn" data-view="receipts">Kvitton</button>
+      <button class="nav-btn" data-view="categories">Kategorier</button>
+      <button class="nav-btn" data-view="data">Data &amp; export</button>
+    </nav>
+    <p class="sidebar-foot">Allt sparas lokalt i den här webbläsaren (localStorage/IndexedDB). Inget skickas till någon server.</p>
+  </aside>
+
+  <main class="content">
+
+    <!-- ============ ÖVERSIKT ============ -->
+    <section id="view-dashboard" class="view active">
+      <h1>Översikt</h1>
+      <p class="subtitle">Sammanställning av dina transaktioner för <span id="kpi-period">–</span>.</p>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:0;">
+          <div class="field">
+            <label for="dash-month">Månad</label>
+            <input type="month" id="dash-month" />
+          </div>
+          <div class="field" style="display:flex; align-items:center; gap:6px; padding-top:18px;">
+            <input type="checkbox" id="dash-all" style="width:auto;" />
+            <label for="dash-all" style="margin:0;">Visa hela perioden</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-row">
+        <div class="card kpi">
+          <span class="kpi-label">Inkomster</span>
+          <span class="kpi-value" id="kpi-income">0,00 kr</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Utgifter</span>
+          <span class="kpi-value" id="kpi-expense">0,00 kr</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Sparande (netto)</span>
+          <span class="kpi-value" id="kpi-net">0,00 kr</span>
+        </div>
+        <div class="card kpi">
+          <span class="kpi-label">Sparkvot</span>
+          <span class="kpi-value" id="kpi-rate">–</span>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="card">
+          <h2>Utgifter per kategori</h2>
+          <div id="donut-chart"></div>
+          <div id="category-legend"></div>
+        </div>
+        <div class="card" style="flex: 2;">
+          <h2>Inkomster &amp; utgifter, senaste 12 månaderna</h2>
+          <div id="trend-chart"></div>
+          <p class="hint"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--s1);margin-right:4px;"></span>Inkomst
+          &nbsp; <span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--s8);margin-right:4px;"></span>Utgift</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Största utgifterna denna period</h2>
+        <div id="top-expenses"></div>
+      </div>
+    </section>
+
+    <!-- ============ TRANSAKTIONER ============ -->
+    <section id="view-transactions" class="view">
+      <h1>Transaktioner</h1>
+      <p class="subtitle">Klistra in kontotransaktioner från Swedbanks internetbank, eller lägg till en rad manuellt.</p>
+
+      <div class="card">
+        <h2>Klistra in från Swedbank</h2>
+        <p class="hint">Markera transaktionslistan på Swedbanks hemsida (kolumnerna Bokföringsdag / Text / Belopp / Saldo), kopiera (Ctrl/Cmd+C) och klistra in här. Verktyget känner av kolumnerna automatiskt — kontrollera bara förhandsgranskningen innan import.</p>
+        <div class="field">
+          <label for="import-textarea">Inklistrad text</label>
+          <textarea id="import-textarea" placeholder="Klistra in med Ctrl/Cmd+V här…"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="import-account">Konto (namn på importen)</label>
+            <input type="text" id="import-account" value="Swedbank" />
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="import-parse-btn">Tolka data</button>
+          <button class="btn secondary" id="import-clear-btn">Rensa</button>
+        </div>
+        <div id="import-preview"></div>
+        <div class="toolbar">
+          <button class="btn" id="import-confirm-btn" disabled>Importera transaktioner</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lägg till manuellt</h2>
+        <form id="tx-add-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="tx-date">Datum</label>
+              <input type="date" id="tx-date" name="date" />
+            </div>
+            <div class="field" style="flex: 2;">
+              <label for="tx-desc">Beskrivning</label>
+              <input type="text" id="tx-desc" name="description" placeholder="t.ex. ICA Supermarket" required />
+            </div>
+            <div class="field">
+              <label for="tx-amount">Belopp (minus för utgift)</label>
+              <input type="text" id="tx-amount" name="amount" placeholder="-245,00" required />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="tx-add-category">Kategori</label>
+              <select id="tx-add-category" name="category"></select>
+            </div>
+            <div class="field">
+              <label for="tx-account">Konto</label>
+              <input type="text" id="tx-account" name="account" placeholder="Swedbank" />
+            </div>
+          </div>
+          <button class="btn" type="submit">Lägg till transaktion</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="flex-between">
+          <h2 style="margin:0;">Alla transaktioner</h2>
+          <button class="btn secondary small" id="tx-export-csv">Exportera CSV (Excel)</button>
+        </div>
+        <div class="toolbar section-gap">
+          <div class="field">
+            <label for="tx-filter-search">Sök</label>
+            <input type="search" id="tx-filter-search" placeholder="Sök beskrivning…" />
+          </div>
+          <div class="field">
+            <label for="tx-filter-month">Månad</label>
+            <input type="month" id="tx-filter-month" />
+          </div>
+          <div class="field">
+            <label for="tx-filter-category">Kategori</label>
+            <select id="tx-filter-category"></select>
+          </div>
+          <div class="field">
+            <label for="tx-filter-account">Konto</label>
+            <select id="tx-filter-account"></select>
+          </div>
+          <button class="btn secondary" id="tx-filter-clear">Rensa filter</button>
+        </div>
+        <div id="tx-table"></div>
+      </div>
+    </section>
+
+    <!-- ============ KVITTON ============ -->
+    <section id="view-receipts" class="view">
+      <h1>Kvitton</h1>
+      <p class="subtitle">Kivra har inget öppet API för privatpersoner, så digitala kvitton kan inte hämtas automatiskt. Öppna kvittot i Kivra, kopiera texten eller ladda ner filen, och lägg in det här.</p>
+
+      <div class="card">
+        <h2>Lägg till kvitto</h2>
+        <div class="field">
+          <label for="receipt-quickparse-text">Snabbinmatning — klistra in text från Kivra-kvittot</label>
+          <textarea id="receipt-quickparse-text" placeholder="Klistra in hela kvittotexten här, klicka sedan Tolka…"></textarea>
+        </div>
+        <div class="toolbar">
+          <button class="btn secondary" id="receipt-quickparse-btn" type="button">Tolka text</button>
+        </div>
+
+        <form id="receipt-add-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="receipt-date">Datum</label>
+              <input type="date" id="receipt-date" name="date" />
+            </div>
+            <div class="field" style="flex:2;">
+              <label for="receipt-store">Butik</label>
+              <input type="text" id="receipt-store" name="store" placeholder="t.ex. ICA Maxi" />
+            </div>
+            <div class="field">
+              <label for="receipt-amount">Belopp</label>
+              <input type="text" id="receipt-amount" name="amount" placeholder="245,00" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="receipt-add-category">Kategori</label>
+              <select id="receipt-add-category" name="category"></select>
+            </div>
+            <div class="field" style="flex:2;">
+              <label for="receipt-note">Anteckning</label>
+              <input type="text" id="receipt-note" name="note" placeholder="Valfritt" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="receipt-file">Bifoga fil (PDF/bild från Kivra, valfritt)</label>
+            <input type="file" id="receipt-file" name="file" accept="image/*,application/pdf" />
+          </div>
+          <button class="btn" type="submit">Spara kvitto</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="flex-between">
+          <h2 style="margin:0;">Sparade kvitton</h2>
+          <button class="btn secondary small" id="receipt-export-csv">Exportera CSV (Excel)</button>
+        </div>
+        <div class="toolbar section-gap">
+          <div class="field">
+            <label for="receipt-filter-month">Månad</label>
+            <input type="month" id="receipt-filter-month" />
+          </div>
+        </div>
+        <div id="receipt-grid" class="receipt-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ KATEGORIER ============ -->
+    <section id="view-categories" class="view">
+      <h1>Kategorier</h1>
+      <p class="subtitle">Kategorier används för att automatiskt sortera transaktioner utifrån nyckelord i beskrivningen (t.ex. "ICA" → Mat &amp; livsmedel). Ändra gärna nyckelorden så de passar dina egna uttag.</p>
+
+      <div class="card">
+        <h2>Lägg till kategori</h2>
+        <form id="category-add-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="cat-name">Namn</label>
+              <input type="text" id="cat-name" name="name" required />
+            </div>
+            <div class="field">
+              <label for="cat-type">Typ</label>
+              <select id="cat-type" name="type">
+                <option value="expense">Utgift</option>
+                <option value="income">Inkomst</option>
+              </select>
+            </div>
+            <div class="field" style="flex:2;">
+              <label for="cat-kw">Nyckelord (kommaseparerade)</label>
+              <input type="text" id="cat-kw" name="keywords" placeholder="t.ex. ICA, COOP" />
+            </div>
+          </div>
+          <button class="btn" type="submit">Lägg till kategori</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Alla kategorier</h2>
+        <div id="category-table"></div>
+      </div>
+    </section>
+
+    <!-- ============ DATA & EXPORT ============ -->
+    <section id="view-data" class="view">
+      <h1>Data &amp; export</h1>
+      <p class="subtitle" id="data-counts"></p>
+
+      <div class="card">
+        <h2>Säkerhetskopia</h2>
+        <p class="hint">Exportera all data (transaktioner, kvitton och kategorier, inklusive bifogade filer) till en JSON-fil som du kan spara som backup eller flytta till en annan dator.</p>
+        <div class="toolbar">
+          <button class="btn" id="backup-export-btn">Exportera säkerhetskopia</button>
+          <div class="field" style="min-width:220px;">
+            <label for="backup-import-input">Importera säkerhetskopia</label>
+            <input type="file" id="backup-import-input" accept="application/json" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Exportera till Excel</h2>
+        <p class="hint">Ladda ner transaktioner eller kvitton som CSV-filer — de öppnas direkt i Excel eller Google Kalkylark.</p>
+        <div class="toolbar">
+          <button class="btn secondary" id="export-all-tx-btn">Exportera transaktioner</button>
+          <button class="btn secondary" id="export-all-receipts-btn">Exportera kvitton</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Radera all data</h2>
+        <p class="hint">Tar bort alla transaktioner, kvitton och kategorier permanent från den här webbläsaren. Går inte att ångra — exportera en säkerhetskopia först.</p>
+        <button class="btn danger" id="wipe-data-btn">Radera all data</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
