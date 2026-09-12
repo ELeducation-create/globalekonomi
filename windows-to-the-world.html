@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows to the World</title>
+<meta name="description" content="Daglig nyhetstavla för klassrummet – ekonomi, politik, utbildning och kultur från elva länder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef1f4;
+    --panel: #ffffff;
+    --panel-2: #e4e9ef;
+    --ink: #10182b;
+    --ink-dim: #4b566e;
+    --ink-faint: #7c869b;
+    --rule: #d3d9e3;
+    --navy: #0f1830;
+    --navy-2: #182444;
+    --signal: #d81f2a;
+    --signal-ink: #ffffff;
+    --gold: #b8862a;
+
+    --cat-eco: #0f6f57;
+    --cat-eco-bg: rgba(15,111,87,.12);
+    --cat-pol: #2454a8;
+    --cat-pol-bg: rgba(36,84,168,.12);
+    --cat-edu: #6d3b9e;
+    --cat-edu-bg: rgba(109,59,158,.12);
+    --cat-cul: #a8591a;
+    --cat-cul-bg: rgba(168,89,26,.12);
+
+    --shadow: 0 1px 2px rgba(15,24,48,.06), 0 8px 20px -12px rgba(15,24,48,.18);
+    --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220;
+      --panel: #121b2e;
+      --panel-2: #182338;
+      --ink: #eef1f5;
+      --ink-dim: #aab3c8;
+      --ink-faint: #7c869b;
+      --rule: rgba(255,255,255,.12);
+      --navy: #070c18;
+      --navy-2: #101a34;
+      --signal: #ff4136;
+      --signal-ink: #0b1220;
+      --gold: #e0ab52;
+
+      --cat-eco: #3fcf9e;
+      --cat-eco-bg: rgba(63,207,158,.14);
+      --cat-pol: #6f9ceb;
+      --cat-pol-bg: rgba(111,156,235,.14);
+      --cat-edu: #b48af0;
+      --cat-edu-bg: rgba(180,138,240,.14);
+      --cat-cul: #e39a52;
+      --cat-cul-bg: rgba(227,154,82,.14);
+
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 24px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1220;
+    --panel: #121b2e;
+    --panel-2: #182338;
+    --ink: #eef1f5;
+    --ink-dim: #aab3c8;
+    --ink-faint: #7c869b;
+    --rule: rgba(255,255,255,.12);
+    --navy: #070c18;
+    --navy-2: #101a34;
+    --signal: #ff4136;
+    --signal-ink: #0b1220;
+    --gold: #e0ab52;
+
+    --cat-eco: #3fcf9e;
+    --cat-eco-bg: rgba(63,207,158,.14);
+    --cat-pol: #6f9ceb;
+    --cat-pol-bg: rgba(111,156,235,.14);
+    --cat-edu: #b48af0;
+    --cat-edu-bg: rgba(180,138,240,.14);
+    --cat-cul: #e39a52;
+    --cat-cul-bg: rgba(227,154,82,.14);
+
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 24px -14px rgba(0,0,0,.6);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+
+  .skip-link {
+    position: absolute; left: -999px; top: 0;
+    background: var(--signal); color: var(--signal-ink);
+    padding: 8px 14px; font-family: var(--font-mono); font-size: .8rem;
+    z-index: 200;
+  }
+  .skip-link:focus { left: 12px; top: 12px; }
+
+  /* ── Masthead ─────────────────────────────────── */
+  header.masthead {
+    background: var(--navy);
+    color: #eef1f5;
+    border-bottom: 3px solid var(--gold);
+  }
+  .masthead-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand .kicker {
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,147,42,.5);
+    border-radius: 3px;
+    padding: 3px 7px;
+  }
+  .brand h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+    letter-spacing: .01em;
+    margin: 0;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .brand h1 span { color: var(--gold); }
+  .masthead-meta {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    color: #c8d0e0;
+  }
+  .masthead-meta .clock {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .masthead-meta .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--signal);
+    margin-right: 6px;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+  }
+
+  /* ── Ticker ───────────────────────────────────── */
+  .ticker-bar {
+    background: var(--signal);
+    color: var(--signal-ink);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    font-family: var(--font-display);
+  }
+  .ticker-tag {
+    flex-shrink: 0;
+    background: rgba(0,0,0,.18);
+    padding: 8px 16px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    font-size: .85rem;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-track-wrap {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: scroll-left 75s linear infinite;
+    padding: 8px 0;
+  }
+  .ticker-track:hover, .ticker-track:focus-within { animation-play-state: paused; }
+  .ticker-track .item {
+    padding: 0 28px;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: .92rem;
+  }
+  .ticker-track .item::before {
+    content: '●';
+    margin-right: 12px;
+    font-size: .55rem;
+    vertical-align: middle;
+    opacity: .8;
+  }
+  @keyframes scroll-left {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; overflow-x: auto; }
+    .live-dot { animation: none; }
+  }
+
+  /* ── Controls ─────────────────────────────────── */
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--panel);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: var(--shadow);
+  }
+  .controls-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chip-btn {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+    background: var(--panel-2);
+    color: var(--ink-dim);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .chip-btn:hover { border-color: var(--ink-faint); }
+  .chip-btn[aria-pressed="true"] {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .chip-btn[aria-pressed="true"][data-cat="eco"] { background: var(--cat-eco); border-color: var(--cat-eco); }
+  .chip-btn[aria-pressed="true"][data-cat="pol"] { background: var(--cat-pol); border-color: var(--cat-pol); }
+  .chip-btn[aria-pressed="true"][data-cat="edu"] { background: var(--cat-edu); border-color: var(--cat-edu); }
+  .chip-btn[aria-pressed="true"][data-cat="cul"] { background: var(--cat-cul); border-color: var(--cat-cul); }
+
+  .spacer { flex: 1; }
+
+  .present-btn {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    font-size: .88rem;
+    background: var(--signal);
+    color: var(--signal-ink);
+    border: none;
+    border-radius: 6px;
+    padding: 9px 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .present-btn:hover { filter: brightness(1.06); }
+  .present-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+  .count-label {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    color: var(--ink-faint);
+  }
+
+  /* ── Main grid ────────────────────────────────── */
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 20px 8px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 18px;
+  }
+  .country-card {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .country-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--rule);
+  }
+  .country-flag { font-size: 1.8rem; line-height: 1; }
+  .country-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: .01em;
+  }
+  .country-dateline {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  .story-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .story {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .story:last-child { border-bottom: none; }
+  .story-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cat-chip {
+    font-family: var(--font-mono);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .cat-chip.eco { background: var(--cat-eco-bg); color: var(--cat-eco); }
+  .cat-chip.pol { background: var(--cat-pol-bg); color: var(--cat-pol); }
+  .cat-chip.edu { background: var(--cat-edu-bg); color: var(--cat-edu); }
+  .cat-chip.cul { background: var(--cat-cul-bg); color: var(--cat-cul); }
+  .story h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    text-wrap: balance;
+  }
+  .story p {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: .92rem;
+  }
+  .story .source {
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  /* ── Footer ───────────────────────────────────── */
+  footer {
+    max-width: 1280px;
+    margin: 24px auto 0;
+    padding: 18px 20px 32px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-faint);
+    font-size: .82rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  footer strong { color: var(--ink-dim); }
+
+  /* ── Presentation mode ────────────────────────── */
+  .present-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--navy);
+    color: #eef1f5;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+  .present-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 26px;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+    font-family: var(--font-mono);
+    font-size: .85rem;
+    color: #c8d0e0;
+  }
+  .present-top .kicker {
+    color: var(--gold);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .present-top .prog {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .present-close {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.3);
+    color: #eef1f5;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    cursor: pointer;
+  }
+  .present-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4vh 8vw;
+    gap: 3vh;
+    overflow-y: auto;
+  }
+  .present-country {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .present-flag { font-size: clamp(3rem, 7vw, 5.5rem); }
+  .present-country h2 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    margin: 0;
+    letter-spacing: .01em;
+  }
+  .present-stories {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4vh;
+  }
+  .present-story h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.3rem, 2.6vw, 2rem);
+    margin: 0 0 .4rem;
+    text-wrap: balance;
+  }
+  .present-story p {
+    font-size: clamp(1rem, 1.5vw, 1.3rem);
+    color: #dbe1ee;
+    margin: 0;
+    max-width: 62ch;
+  }
+  .present-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 18px 26px 26px;
+  }
+  .present-bottom button {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.22);
+    color: #eef1f5;
+    border-radius: 999px;
+    width: 42px; height: 42px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .present-bottom svg { width: 18px; height: 18px; fill: currentColor; }
+  .present-bottom .dots {
+    display: flex;
+    gap: 6px;
+    margin: 0 8px;
+  }
+  .present-bottom .dots span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,.25);
+  }
+  .present-bottom .dots span.active { background: var(--signal); }
+
+  @media (max-width: 640px) {
+    .masthead-meta { font-size: .74rem; gap: 12px; }
+    .present-country { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Hoppa till nyheter</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="kicker">Klassrumssändning</span>
+      <h1>Windows <span>to the</span> World</h1>
+    </div>
+    <div class="masthead-meta">
+      <span><span class="live-dot" aria-hidden="true"></span>SÄNDS NU</span>
+      <span class="clock" id="clock">--:--:--</span>
+      <span id="today-date">–</span>
+    </div>
+  </div>
+</header>
+
+<div class="ticker-bar" role="marquee" aria-label="Nyhetsflash">
+  <div class="ticker-tag">DAGENS RUBRIKER</div>
+  <div class="ticker-track-wrap">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="filter-group" id="filterGroup" role="group" aria-label="Filtrera efter kategori">
+      <button class="chip-btn" data-cat="all" aria-pressed="true">Alla</button>
+      <button class="chip-btn" data-cat="eco" aria-pressed="false">Ekonomi</button>
+      <button class="chip-btn" data-cat="pol" aria-pressed="false">Politik</button>
+      <button class="chip-btn" data-cat="edu" aria-pressed="false">Utbildning</button>
+      <button class="chip-btn" data-cat="cul" aria-pressed="false">Kultur</button>
+    </div>
+    <span class="count-label" id="countLabel"></span>
+    <div class="spacer"></div>
+    <button class="present-btn" id="presentBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-6l2 3H8l2-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v8h14V7H5z"/></svg>
+      Presentationsläge
+    </button>
+  </div>
+</div>
+
+<main id="main">
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div><strong>Nyheter sammanställda:</strong> <span id="compiledDate"></span> — bevakar Frankrike, Nigeria, Bosnien och Hercegovina, Serbien, Syrien, Egypten, Irak, Uganda, Pakistan, Indien och El Salvador.</div>
+    <div>Rubrikerna är sammanfattningar på svenska av rapportering från bl.a. Bloomberg, Reuters-material, Euronews, Guardian Nigeria, Dawn, Egypt Today, Sarajevo Times, Syria Report och Nile Post. Kontrollera originalkällan innan citering i uppgifter.</div>
+    <div>Sidan är byggd för att uppdateras varje skoldag — be Claude att "uppdatera Windows to the World med dagens nyheter" så byts innehållet ut men designen behålls.</div>
+  </footer>
+</main>
+
+<div class="present-overlay" id="presentOverlay" hidden>
+  <div class="present-top">
+    <span class="kicker">Presentationsläge</span>
+    <span id="presentCountry">–</span>
+    <span class="prog" id="presentProg">1 / 11</span>
+    <button class="present-close" id="presentClose" type="button">Stäng (Esc)</button>
+  </div>
+  <div class="present-body" id="presentBody"></div>
+  <div class="present-bottom">
+    <button id="presentPrev" type="button" aria-label="Föregående land">
+      <svg viewBox="0 0 24 24"><path d="M15.4 6.6 9 12l6.4 5.4-1.4 1.6L6 12l8-7.6z"/></svg>
+    </button>
+    <button id="presentPlay" type="button" aria-label="Pausa/spela">
+      <svg viewBox="0 0 24 24" id="playIcon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <div class="dots" id="presentDots"></div>
+    <button id="presentNext" type="button" aria-label="Nästa land">
+      <svg viewBox="0 0 24 24"><path d="M8.6 6.6 15 12l-6.4 5.4 1.4 1.6L18 12l-8-7.6z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   NYHETSDATA — redigera denna lista för att uppdatera sidan.
+   Varje land: flag, name, dateline (kort källrad), items:[{cat, h, p, src}]
+   cat ∈ eco | pol | edu | cul
+   Design/layout/JS nedan behöver INTE ändras vid uppdatering.
+   ───────────────────────────────────────────────────────────── */
+const COMPILED_DATE = "12 september 2026";
+
+const NEWS_DATA = [
+  { flag:"🇫🇷", name:"Frankrike", dateline:"Paris", items:[
+    { cat:"pol", h:"Tak för sjukskrivning i offentlig sektor väcker facklig vrede", p:"Från september begränsas sjukskrivningar i offentlig sektor till en månad, med möjlighet till förlängning – facken varnar för försämrat skydd för anställda.", src:"France in English" },
+    { cat:"pol", h:"Glucksmann inleder kampanj inför presidentvalet 2027", p:"Socialdemokraten Raphaël Glucksmann lanserade sin kandidatur i Aubervilliers och positionerar sig som en samlande vänsteralternativ.", src:"Euronews" },
+    { cat:"eco", h:"Kreditbetyg nedgraderat – räntan stiger", p:"S&P Global Ratings sänkte överraskande Frankrikes kreditbetyg, vilket fick statsobligationsräntorna att stiga och priserna att falla.", src:"Euronews" },
+  ]},
+  { flag:"🇳🇬", name:"Nigeria", dateline:"Abuja / Lagos", items:[
+    { cat:"edu", h:"Skolåret startar i Lagos – vuxenutbildning får full självständighet", p:"Lagos delstat inleder terminen den 14 september, samtidigt som förbundsregeringen ger myndigheten för vuxen- och baskunskapsutbildning (NMEC) full autonomi.", src:"Tribune / Worldstage News" },
+    { cat:"eco", h:"Raffinerad olja går om råolja i exporten", p:"Export av raffinerade produkter som jetbränsle och dieselolja passerade råoljeexporten under andra kvartalet – första gången på minst sex år.", src:"Guardian Nigeria" },
+    { cat:"pol", h:"Opposition lovar acceptera valresultatet 2027", p:"Peter Obi säger att oppositionspartierna kommer stödja den kandidat väljarna utser i ett fritt och rättvist val, mitt i pågående politiska omgrupperingar.", src:"ThisDay" },
+  ]},
+  { flag:"🇧🇦", name:"Bosnien och Hercegovina", dateline:"Sarajevo", items:[
+    { cat:"pol", h:"Valkampanjen inför höstens allmänna val har inletts", p:"Kampanjen inför 2026 års val startade officiellt den 4 september, samtidigt som en dispyt om landets nästa internationella höge representant blottlägger delade linjer mellan väst.", src:"Sarajevo Times" },
+    { cat:"eco", h:"Ny dygnet-runt-betalningstjänst lanserad", p:"Centralbanken har infört landets första system för direktbetalningar dygnet runt – den största infrastruktursatsningen på 25 år.", src:"IntelliNews" },
+  ]},
+  { flag:"🇷🇸", name:"Serbien", dateline:"Belgrad", items:[
+    { cat:"pol", h:"Vučić utlyser nyval efter månader av protester", p:"President Aleksandar Vučić har skrivit under beslut om nyval den 25 oktober och upplöst parlamentet, i ett försök att själv bli premiärminister efter nästan två års regeringskritiska protester.", src:"Bloomberg" },
+    { cat:"eco", h:"Måttlig tillväxt trots politisk oro", p:"Ekonomin väntas växa med runt 2,8 procent under 2026, med en inflation på 3,1 procent, samtidigt som EU-processen sätts på prov av valet.", src:"Bloomberg / ekonomisk statistik" },
+  ]},
+  { flag:"🇸🇾", name:"Syrien", dateline:"Damaskus", items:[
+    { cat:"eco", h:"Investeringar väntas ta fart efter hävda sanktioner", p:"Sedan USA hävt sina sanktioner rustar Syrien för en investeringsvåg; raffinaderiet i Baniyas höjer sin kapacitet från 80 000 till 130 000 fat om dagen, före tidsplan.", src:"The Week / Rebuilding Syria" },
+    { cat:"pol", h:"Återuppbyggnad fortsätter under interimspresidenten", p:"Ahmed al-Sharaa fortsätter leda återuppbyggnaden efter nära 14 års inbördeskrig; EU har utlovat cirka 620 miljoner euro i stöd för 2026–2027.", src:"Syria Report" },
+  ]},
+  { flag:"🇪🇬", name:"Egypten", dateline:"Kairo", items:[
+    { cat:"eco", h:"Valutareserven stiger, nya investeringar diskuteras", p:"Nettoreserven i utländsk valuta steg med 920 miljoner dollar till 57,2 miljarder. Samtal förs med italienska Intesa Sanpaolo om ökade investeringar och med DP World om logistiksamarbete i Suez.", src:"Daily News Egypt" },
+    { cat:"pol", h:"Al-Sisi leder delegationen vid BRICS-toppmötet i Indien", p:"President Abdel Fattah al-Sisi reser till Indien för att delta i BRICS-toppmötet, i ett läge där regionala spänningar påverkar Egyptens ekonomi.", src:"Egypt Today" },
+    { cat:"cul", h:"Ahmed Malek aktuell i omtalad ny film", p:"Skådespelaren Ahmed Malek har väckt stort intresse med filmen \"EgyBest\", som beskrivs som ett djärvt nytt kapitel i egyptisk film.", src:"Egypt Today" },
+  ]},
+  { flag:"🇮🇶", name:"Irak", dateline:"Bagdad", items:[
+    { cat:"pol", h:"Regeringsbildningen dröjer efter novembervalet", p:"Trots 56 procents valdeltagande i parlamentsvalet i november 2025 har regeringsbildningen stannat av, och premiärminister al-Sudani fortsätter i en övergångsroll.", src:"NewsNow" },
+    { cat:"eco", h:"Stört luftrum och oljeexport skapar ekonomisk press", p:"Stängt luftrum och stört oljeflöde genom Hormuzsundet hotar löner inom offentlig sektor och basservice, mitt i regionala spänningar.", src:"Iraq Business News" },
+  ]},
+  { flag:"🇺🇬", name:"Uganda", dateline:"Kampala", items:[
+    { cat:"pol", h:"Museveni omvald – valet kritiseras internationellt", p:"President Yoweri Museveni vann januarivalet med 71,65 procent av rösterna, men människorättsorganisationer och internationella observatörer pekar på övergrepp och bristande rättvisa.", src:"allAfrica" },
+    { cat:"eco", h:"Skattelättnad och skulder i statliga elbolaget granskas", p:"Parlamentet godkände en skattelättnad på 18,8 miljarder shilling till ett olje- och gasbolag, samtidigt som elöverföringsbolaget UETCL brottas med 777 miljarder shilling i skulder och rättstvister.", src:"Nile Post" },
+  ]},
+  { flag:"🇵🇰", name:"Pakistan", dateline:"Islamabad", items:[
+    { cat:"pol", h:"PTI förbereder stor protestmarsch", p:"Pakistan Tehreek-e-Insaf trappar upp kontakterna med andra partier inför en planerad protestmarsch den 27 september, i ett alltmer polariserat politiskt klimat.", src:"Dawn" },
+    { cat:"eco", h:"Ny bilpolitik välkomnas av näringslivet", p:"Näringslivsorganisationen FPCCI välkomnar regeringens nya Auto Policy 2026, samtidigt som elavbrott och en svagt stigande inflation oroar hushållen.", src:"The Nation" },
+  ]},
+  { flag:"🇮🇳", name:"Indien", dateline:"New Delhi", items:[
+    { cat:"eco", h:"Ekonomin växer 7,8 procent – rupien stärks", p:"Indiens BNP växte 7,8 procent under april–juni, och rupien nådde en tvåmånaders högstanivå. Höga oljepriser kopplade till Mellanösternoron utgör dock en risk för inflation och import.", src:"internationell ekonomirapportering" },
+    { cat:"pol", h:"Indien samordnar katastrofhjälp efter Nepals översvämningar", p:"Indien, Kina och Nepal samarbetar om räddningsinsatser sedan över tusen människor dött i svåra översvämningar i Nepal, som även slagit ut en tiondel av landets elproduktion.", src:"regional nyhetsrapportering" },
+  ]},
+  { flag:"🇸🇻", name:"El Salvador", dateline:"San Salvador", items:[
+    { cat:"eco", h:"Rekordturism driver stark tillväxt", p:"BNP växte 4,8 procent under första kvartalet, drivet av bygg och en rekordstor turistsäsong med 4,1 miljoner besökare och 3,6 miljarder dollar i intäkter.", src:"BTI 2026 / turismstatistik" },
+    { cat:"pol", h:"Kritiker varnar för demokratins tillstånd", p:"Sedan valmyndigheten godkänt president Bukeles omval trots grundlagens förbud kvarstår undantagstillståndet sedan 2022, med rapporter om godtyckliga gripanden och världens högsta fångtal per capita.", src:"BTI 2026" },
+    { cat:"edu", h:"Stor satsning på utbildning aviserad", p:"Regeringen planerar investera 3 miljarder dollar årligen i utbildning — över 8 procent av BNP — och lanserar 50 000 nya stipendier för högre och yrkesinriktad utbildning.", src:"regeringsuppgifter" },
+  ]},
+];
+
+const CAT_LABEL = { eco:"Ekonomi", pol:"Politik", edu:"Utbildning", cul:"Kultur" };
+
+/* ── Render country grid ─────────────────────────────────── */
+const grid = document.getElementById('grid');
+function renderGrid(filter) {
+  grid.innerHTML = '';
+  let shown = 0, total = 0;
+  NEWS_DATA.forEach(country => {
+    const items = country.items.filter(it => filter === 'all' || it.cat === filter);
+    total += country.items.length;
+    if (!items.length) return;
+    shown += items.length;
+    const card = document.createElement('article');
+    card.className = 'country-card';
+    card.innerHTML = `
+      <div class="country-head">
+        <span class="country-flag" aria-hidden="true">${country.flag}</span>
+        <span class="country-name">${country.name}</span>
+        <span class="country-dateline">${country.dateline}</span>
+      </div>
+      <div class="story-list">
+        ${items.map(it => `
+          <div class="story">
+            <div class="story-top"><span class="cat-chip ${it.cat}">${CAT_LABEL[it.cat]}</span></div>
+            <h3>${it.h}</h3>
+            <p>${it.p}</p>
+            <span class="source">Källa: ${it.src}</span>
+          </div>
+        `).join('')}
+      </div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('countLabel').textContent =
+    filter === 'all' ? `${total} nyheter · ${NEWS_DATA.length} länder` : `${shown} av ${total} nyheter visas`;
+}
+renderGrid('all');
+
+document.getElementById('filterGroup').addEventListener('click', e => {
+  const btn = e.target.closest('.chip-btn');
+  if (!btn) return;
+  document.querySelectorAll('.chip-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  btn.setAttribute('aria-pressed', 'true');
+  renderGrid(btn.dataset.cat);
+});
+
+/* ── Ticker ───────────────────────────────────────────────── */
+const tickerTrack = document.getElementById('tickerTrack');
+const headlines = NEWS_DATA.flatMap(c => c.items.map(it => `${c.flag} ${c.name}: ${it.h}`));
+const tickerHtml = headlines.map(h => `<span class="item">${h}</span>`).join('');
+tickerTrack.innerHTML = tickerHtml + tickerHtml; // duplicate for seamless loop
+
+/* ── Clock & date ─────────────────────────────────────────── */
+function pad(n){ return String(n).padStart(2,'0'); }
+function tickClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  document.getElementById('today-date').textContent = d.toLocaleDateString('sv-SE', { weekday:'long', day:'numeric', month:'long' });
+}
+tickClock();
+setInterval(tickClock, 1000);
+document.getElementById('compiledDate').textContent = COMPILED_DATE;
+
+/* ── Presentation mode ────────────────────────────────────── */
+const overlay = document.getElementById('presentOverlay');
+const presentBody = document.getElementById('presentBody');
+const presentCountry = document.getElementById('presentCountry');
+const presentProg = document.getElementById('presentProg');
+const presentDots = document.getElementById('presentDots');
+let slideIndex = 0;
+let playing = true;
+let timer = null;
+
+function renderSlide() {
+  const c = NEWS_DATA[slideIndex];
+  presentCountry.textContent = `${c.flag} ${c.name}`;
+  presentProg.textContent = `${slideIndex + 1} / ${NEWS_DATA.length}`;
+  presentBody.innerHTML = `
+    <div class="present-country"><span class="present-flag">${c.flag}</span><h2>${c.name}</h2></div>
+    <div class="present-stories">
+      ${c.items.map(it => `
+        <div class="present-story">
+          <span class="cat-chip ${it.cat}">${CAT_LABEL[it.cat]}</span>
+          <h3>${it.h}</h3>
+          <p>${it.p}</p>
+        </div>`).join('')}
+    </div>`;
+  presentDots.innerHTML = NEWS_DATA.map((_, i) =>
+    `<span class="${i === slideIndex ? 'active' : ''}"></span>`).join('');
+}
+
+function nextSlide() { slideIndex = (slideIndex + 1) % NEWS_DATA.length; renderSlide(); }
+function prevSlide() { slideIndex = (slideIndex - 1 + NEWS_DATA.length) % NEWS_DATA.length; renderSlide(); }
+
+function startTimer() {
+  clearInterval(timer);
+  timer = setInterval(nextSlide, 14000);
+}
+function stopTimer() { clearInterval(timer); }
+
+const playIcon = document.getElementById('playIcon');
+function setPlaying(p) {
+  playing = p;
+  if (playing) { startTimer(); playIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'; }
+  else { stopTimer(); playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; }
+}
+
+document.getElementById('presentBtn').addEventListener('click', () => {
+  overlay.hidden = false;
+  slideIndex = 0;
+  renderSlide();
+  setPlaying(true);
+  document.getElementById('presentClose').focus();
+});
+document.getElementById('presentClose').addEventListener('click', () => { overlay.hidden = true; stopTimer(); });
+document.getElementById('presentNext').addEventListener('click', () => { nextSlide(); if (playing) startTimer(); });
+document.getElementById('presentPrev').addEventListener('click', () => { prevSlide(); if (playing) startTimer(); });
+document.getElementById('presentPlay').addEventListener('click', () => setPlaying(!playing));
+
+document.addEventListener('keydown', e => {
+  if (overlay.hidden) return;
+  if (e.key === 'Escape') { overlay.hidden = true; stopTimer(); }
+  if (e.key === 'ArrowRight') { nextSlide(); if (playing) startTimer(); }
+  if (e.key === 'ArrowLeft') { prevSlide(); if (playing) startTimer(); }
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+});
+</script>
+</body>
+</html>
