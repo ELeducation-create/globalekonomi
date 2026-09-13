@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lilla Riksdagsboken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241f2e;
+    --paper:#fdf8ec;
+    --paper-2:#fffdf6;
+    --blue:#2c5c93;
+    --blue-soft:#e4edf6;
+    --red:#c14a42;
+    --red-soft:#f7e4e1;
+    --gold:#c98a1f;
+    --gold-soft:#f6ecd6;
+    --green:#3f8a63;
+    --green-soft:#e4f0e7;
+    --line:#ddcfa8;
+    --muted:#726b56;
+    --desk:#e7ddc6;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--desk);
+    background-image:
+      radial-gradient(ellipse at top, rgba(255,255,255,.5), transparent 60%),
+      repeating-linear-gradient(45deg, rgba(0,0,0,.015) 0 2px, transparent 2px 6px);
+    font-family:'Nunito', system-ui, sans-serif;
+    color:var(--ink);
+    padding-block: 28px 60px;
+  }
+
+  /* ---------- screen-only toolbar ---------- */
+  .toolbar{
+    max-width:210mm;
+    margin: 0 auto 22px;
+    padding: 14px 20px;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    box-shadow: 0 6px 18px rgba(60,45,10,.08);
+  }
+  .toolbar h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:20px;
+    margin:0 0 2px;
+    color:var(--blue);
+  }
+  .toolbar p{ margin:0; font-size:13px; color:var(--muted); }
+  .toolbar button{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.02em;
+    color:#fff;
+    background:var(--blue);
+    border:none;
+    border-radius:999px;
+    padding:11px 22px;
+    cursor:pointer;
+    box-shadow: 0 3px 0 #1e4470;
+  }
+  .toolbar button:active{ transform:translateY(2px); box-shadow:0 1px 0 #1e4470; }
+
+  /* ---------- page shell ---------- */
+  .book{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:26px;
+  }
+
+  .page{
+    position:relative;
+    width:210mm;
+    min-height:297mm;
+    max-width:100%;
+    background:var(--paper);
+    border-radius:6px;
+    box-shadow: 0 10px 30px rgba(50,38,10,.16), 0 2px 6px rgba(50,38,10,.10);
+    padding: 15mm 16mm 12mm;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .page::before{ /* soft paper texture edge */
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(circle at 8% 6%, rgba(0,0,0,.03), transparent 40%);
+    pointer-events:none;
+  }
+
+  .tag{
+    position:absolute;
+    top:10mm; right:10mm;
+    display:flex; align-items:center; gap:6px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:.04em;
+    padding:6px 12px 6px 9px;
+    border-radius:999px;
+    color:var(--tag-ink);
+    background:var(--tag-bg);
+  }
+  .tag svg{ width:14px; height:14px; }
+  .tag.blue{ --tag-bg:var(--blue-soft); --tag-ink:var(--blue); }
+  .tag.gold{ --tag-bg:var(--gold-soft); --tag-ink:var(--gold); }
+  .tag.green{ --tag-bg:var(--green-soft); --tag-ink:var(--green); }
+  .tag.red{ --tag-bg:var(--red-soft); --tag-ink:var(--red); }
+
+  .page__title{
+    position:relative;
+    display:inline-block;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:32px;
+    line-height:1.05;
+    color:var(--ink);
+    text-wrap:balance;
+    margin: 0 0 4mm;
+  }
+  .page__title::after{
+    content:"";
+    position:absolute; left:-3%; right:-4%; bottom:3px; height:.4em;
+    background:var(--accent, var(--blue));
+    opacity:.28;
+    border-radius:6px;
+    transform:rotate(-1deg);
+    z-index:-1;
+  }
+
+  .page__lead{
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink);
+    max-width:64ch;
+    margin:0 0 6mm;
+  }
+  .page__lead b{ color:var(--accent, var(--blue)); }
+
+  .page__foot{
+    margin-top:auto;
+    padding-top:6mm;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-family:'Baloo 2', sans-serif;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .page__foot svg{ width:13px; height:13px; opacity:.7; }
+
+  .art{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:0;
+  }
+  .art svg{ width:100%; height:auto; max-height:100%; overflow:visible; }
+
+  .caption{
+    text-align:center;
+    font-family:'Patrick Hand', cursive;
+    font-size:16px;
+    color:var(--accent, var(--blue));
+    margin-top:4mm;
+  }
+
+  /* ---------- writing / copy lines ---------- */
+  .copyblock{ margin-bottom:9mm; }
+  .copyblock__num{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:12px;
+    color:#fff;
+    background:var(--green);
+    width:20px; height:20px;
+    border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    margin-right:7px;
+    position:relative; top:-1px;
+  }
+  .rule-row{
+    position:relative;
+    height:13mm;
+    border-top:1.4px solid var(--line);
+    border-bottom:1.4px solid var(--line);
+    margin-top:1.5mm;
+    display:flex; align-items:flex-end;
+    padding:0 3px 2.5mm;
+  }
+  .rule-row::after{
+    content:"";
+    position:absolute; left:0; right:0; top:50%;
+    border-top:1.2px dashed var(--line);
+  }
+  .trace-text{
+    font-family:'Patrick Hand', cursive;
+    font-size:23px;
+    letter-spacing:.4px;
+    color:transparent;
+    -webkit-text-stroke: 1.1px var(--muted);
+    line-height:1;
+  }
+
+  /* ---------- word bank / word search ---------- */
+  .wordgrid{
+    display:grid;
+    grid-template-columns: repeat(11, 1fr);
+    max-width:130mm;
+    margin: 0 auto 8mm;
+    border:2.5px solid var(--ink);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .wordgrid span{
+    aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    border:.5px solid #eadfc0;
+  }
+  .wordbank{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:10px 22px;
+    max-width:150mm; margin:0 auto;
+  }
+  .wordbank li{
+    list-style:none;
+    display:flex; align-items:center; gap:7px;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    color:var(--blue);
+  }
+  .wordbank .box{
+    width:15px; height:15px;
+    border:2px solid var(--blue);
+    border-radius:4px;
+    display:inline-block;
+  }
+
+  /* ---------- comic strip ---------- */
+  .comic{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8mm 10mm;
+    max-width:160mm;
+    margin:0 auto;
+  }
+  .comic__panel{
+    border:2.5px solid var(--ink);
+    border-radius:10px;
+    padding:5mm 4mm 3mm;
+    position:relative;
+    background:var(--paper-2);
+  }
+  .comic__num{
+    position:absolute; top:-11px; left:10px;
+    background:var(--gold);
+    color:#fff;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:13px;
+    width:24px; height:24px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 0 rgba(0,0,0,.15);
+  }
+  .comic__panel svg{ width:100%; height:32mm; }
+  .comic__cap{
+    margin-top:2mm;
+    border-top:1.2px dashed var(--line);
+    padding-top:2mm;
+    font-family:'Patrick Hand', cursive;
+    font-size:13px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  /* ---------- bubble word art ---------- */
+  .wordart{
+    flex:1;
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:center;
+    gap: 4mm 8mm;
+    padding: 4mm 2mm;
+  }
+  .bubble-word{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    color:var(--paper);
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+    line-height:1;
+    white-space:nowrap;
+  }
+
+  /* ---------- diploma ---------- */
+  .diploma-frame{
+    flex:1;
+    border:6px solid var(--ink);
+    border-radius:20px;
+    position:relative;
+    padding:12mm 14mm;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:5mm;
+  }
+  .diploma-frame::before{
+    content:"";
+    position:absolute; inset:6mm;
+    border:2px dashed var(--gold);
+    border-radius:14px;
+    pointer-events:none;
+  }
+  .diploma-seal{
+    position:absolute; top:-15mm; left:50%; transform:translateX(-50%);
+    background:var(--paper);
+    border-radius:50%;
+    padding:2mm;
+  }
+  .diploma-frame h2{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:40px;
+    letter-spacing:.05em;
+    color:var(--red);
+    margin:6mm 0 0;
+  }
+  .diploma-frame p{ font-size:14.5px; max-width:60ch; margin:0; }
+  .diploma-frame .medal{ width:150px; }
+  .signline{
+    display:flex; gap:14mm; margin-top:4mm; flex-wrap:wrap; justify-content:center;
+  }
+  .signline div{ text-align:left; }
+  .signline .fill{
+    width:60mm; border-bottom:1.6px solid var(--ink); height:9mm;
+  }
+  .signline label{ font-family:'Baloo 2', sans-serif; font-size:12px; color:var(--muted); }
+
+  /* ---------- draw box ---------- */
+  .drawbox{
+    flex:1;
+    border:3px dashed var(--ink);
+    border-radius:14px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(114,107,86,.08) 24px, rgba(114,107,86,.08) 25px);
+    min-height:120mm;
+    margin-bottom:6mm;
+    position:relative;
+  }
+  .drawbox::after{
+    content:"✎ rita här";
+    position:absolute; bottom:6mm; right:8mm;
+    font-family:'Patrick Hand', cursive;
+    color:var(--muted);
+    font-size:13px;
+    opacity:.55;
+  }
+
+  /* ---------- print ---------- */
+  @media print{
+    @page{ size:A4; margin:0; }
+    body{ background:#fff; padding:0; }
+    .toolbar{ display:none; }
+    .book{ gap:0; }
+    .page{
+      box-shadow:none;
+      border-radius:0;
+      width:210mm; min-height:297mm;
+      page-break-after:always;
+    }
+    .page:last-child{ page-break-after:auto; }
+  }
+
+  @media (max-width:480px){
+    .page{ padding:12mm 6mm 10mm; }
+    .page__title{ font-size:26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <h1>Lilla Riksdagsboken</h1>
+    <p>16 sidor att skriva ut, färglägga och skriva av &mdash; för blivande demokrater, ca 6&ndash;9 år.</p>
+  </div>
+  <button onclick="window.print()">🖨️&nbsp; Skriv ut boken</button>
+</div>
+
+<div class="book">
+
+<!-- ============ ICON DEFS (reused mini icons) ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="icon-pencil">
+      <rect x="2" y="1" width="4.5" height="16" rx="1.4" transform="rotate(35 4.25 9)" fill="currentColor"/>
+      <polygon points="9.2,15.4 12.6,18.4 6.6,20" fill="currentColor"/>
+    </g>
+    <g id="icon-crayon">
+      <rect x="2" y="4" width="18" height="6.5" rx="3.2" transform="rotate(-28 11 7)" fill="currentColor"/>
+      <circle cx="18.5" cy="-1.2" r="3.4" transform="rotate(-28 11 7)" fill="currentColor"/>
+    </g>
+    <g id="icon-dice">
+      <rect x="2" y="2" width="16" height="16" rx="4" fill="currentColor"/>
+      <circle cx="7" cy="7" r="1.6" fill="var(--paper)"/>
+      <circle cx="13" cy="7" r="1.6" fill="var(--paper)"/>
+      <circle cx="10" cy="10" r="1.6" fill="var(--paper)"/>
+      <circle cx="7" cy="13" r="1.6" fill="var(--paper)"/>
+      <circle cx="13" cy="13" r="1.6" fill="var(--paper)"/>
+    </g>
+    <g id="icon-medal">
+      <circle cx="10" cy="8" r="7" fill="currentColor"/>
+      <polygon points="6,14 3,21 8,18.5 10,21.5 10,14" fill="currentColor"/>
+      <polygon points="14,14 17,21 12,18.5 10,21.5 10,14" fill="currentColor"/>
+    </g>
+    <g id="icon-book">
+      <path d="M10 3 C7 1.6 3 1.6 1 2.6 V16 C3 15 7 15 10 16.4 C13 15 17 15 19 16 V2.6 C17 1.6 13 1.6 10 3 Z" fill="currentColor"/>
+    </g>
+    <g id="icon-crown">
+      <polygon points="2,17 3.5,7 8,12 10,4 12,12 16.5,7 18,17" fill="currentColor"/>
+      <rect x="2" y="17" width="16" height="3" rx="1" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- =========================================================
+     PAGE 0 — OMSLAG
+========================================================= -->
+<section class="page" style="--accent:var(--gold)">
+  <span class="tag gold"><svg><use href="#icon-book"/></svg>OMSLAG</span>
+
+  <div style="text-align:center; margin-top:10mm;">
+    <div style="font-family:'Patrick Hand',cursive; color:var(--blue); font-size:18px; letter-spacing:.06em;">SVERIGES RIKSDAG &middot; för nyfikna barn</div>
+    <div class="bubble-word" style="font-size:78px; margin-top:2mm;">RIKSDAGEN</div>
+    <p style="font-family:'Baloo 2',sans-serif; font-weight:600; font-size:17px; color:var(--ink); margin-top:4mm;">
+      Min färglägg- och skrivbok om Sverige, demokrati och vem som bestämmer
+    </p>
+  </div>
+
+  <div class="art" style="max-width:130mm; margin:0 auto;">
+    <svg viewBox="0 0 480 400" stroke="var(--ink)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- crown -->
+      <polygon points="150,120 172,58 205,95 240,45 275,95 308,58 330,120" />
+      <rect x="150" y="120" width="180" height="26" rx="6"/>
+      <circle cx="240" cy="96" r="5" fill="var(--ink)"/>
+      <!-- building -->
+      <path d="M30,330 q18,-16 36,0 q18,16 36,0 q18,-16 36,0 q18,16 36,0 q18,-16 36,0 q18,16 36,0 q18,-16 36,0 q18,16 36,0 q18,-16 36,0 q18,16 36,0" stroke-width="5"/>
+      <rect x="90" y="245" width="300" height="70" rx="4"/>
+      <rect x="150" y="182" width="14" height="63"/>
+      <rect x="186" y="182" width="14" height="63"/>
+      <rect x="222" y="182" width="14" height="63"/>
+      <rect x="258" y="182" width="14" height="63"/>
+      <rect x="294" y="182" width="14" height="63"/>
+      <rect x="330" y="182" width="14" height="63"/>
+      <rect x="90" y="170" width="300" height="14" rx="3"/>
+      <polygon points="90,170 240,120 390,170"/>
+      <path d="M212,120 a28,30 0 0 1 56,0 z"/>
+      <line x1="240" y1="80" x2="240" y2="120"/>
+      <polygon points="240,80 264,88 240,96"/>
+      <rect x="215" y="260" width="50" height="55" rx="3"/>
+    </svg>
+  </div>
+
+  <div style="display:flex; justify-content:center; margin-top:6mm;">
+    <div style="width:120mm;">
+      <div class="rule-row"></div>
+      <div style="text-align:center; font-family:'Baloo 2',sans-serif; font-size:12px; color:var(--muted); margin-top:2mm;">✏️&nbsp; Skriv ditt namn på linjen ovanför!</div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     PAGE 1 — ORDKONST
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">Färglägg orden!</h1>
+  <p class="page__lead">De här orden är viktiga när man pratar om <b>riksdagen</b>. Färglägg varje bokstav &ndash; gärna i olika färger!</p>
+
+  <div class="wordart">
+    <span class="bubble-word" style="font-size:64px; transform:rotate(-4deg); color:var(--paper);">RIKSDAG</span>
+    <span class="bubble-word" style="font-size:40px; transform:rotate(3deg);">LAG</span>
+    <span class="bubble-word" style="font-size:52px; transform:rotate(-2deg);">VAL</span>
+    <span class="bubble-word" style="font-size:58px; transform:rotate(2deg);">DEMOKRATI</span>
+    <span class="bubble-word" style="font-size:46px; transform:rotate(-3deg);">GRUNDLAG</span>
+    <span class="bubble-word" style="font-size:42px; transform:rotate(4deg);">TALMAN</span>
+    <span class="bubble-word" style="font-size:38px; transform:rotate(-2deg);">FOLKET</span>
+    <span class="bubble-word" style="font-size:34px; transform:rotate(3deg);">KAMMARE</span>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 2 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 2 — VAD ÄR RIKSDAGEN
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">Vad är riksdagen?</h1>
+  <p class="page__lead"><b>Riksdagen</b> är Sveriges viktigaste möteshus. Där jobbar 349 personer, kallade <b>ledamöter</b>, som bestämmer lagar för hela landet. Riksdagshuset ligger på en liten ö mitt i Stockholm.</p>
+
+  <div class="art">
+    <svg viewBox="0 0 480 320" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20,300 q15,-15 30,0 q15,15 30,0 q15,-15 30,0 q15,15 30,0 q15,-15 30,0 q15,15 30,0 q15,-15 30,0 q15,15 30,0 q15,-15 30,0 q15,15 30,0 q15,-15 30,0 q15,15 30,0" stroke-width="4"/>
+      <polygon points="60,262 420,262 400,290 80,290" fill="var(--paper)"/>
+      <rect x="70" y="190" width="340" height="72" rx="4"/>
+      <rect x="95" y="205" width="26" height="34" rx="3"/>
+      <rect x="150" y="205" width="26" height="34" rx="3"/>
+      <rect x="290" y="205" width="26" height="34" rx="3"/>
+      <rect x="345" y="205" width="26" height="34" rx="3"/>
+      <rect x="222" y="222" width="34" height="40" rx="3"/>
+      <rect x="90" y="120" width="14" height="70"/>
+      <rect x="135" y="120" width="14" height="70"/>
+      <rect x="180" y="120" width="14" height="70"/>
+      <rect x="270" y="120" width="14" height="70"/>
+      <rect x="315" y="120" width="14" height="70"/>
+      <rect x="360" y="120" width="14" height="70"/>
+      <rect x="70" y="108" width="340" height="14" rx="3"/>
+      <polygon points="70,108 240,52 410,108"/>
+      <path d="M210,52 a30,32 0 0 1 60,0 z"/>
+      <line x1="240" y1="10" x2="240" y2="52"/>
+      <polygon points="240,10 270,19 240,28"/>
+    </svg>
+  </div>
+  <p class="caption">Vilken färg ska taket ha? Och flaggan?</p>
+
+  <div class="copyblock" style="margin-top:6mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Riksdagen finns i Stockholm.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 3 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 3 — FOLKET BESTÄMMER
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">Folket bestämmer</h1>
+  <p class="page__lead">Sverige är en <b>demokrati</b>. Det betyder att alla vuxna får vara med och bestämma hur landet ska styras &ndash; genom att rösta.</p>
+
+  <div class="art">
+    <svg viewBox="0 0 480 320" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="95" y="18" width="290" height="72" rx="32" fill="var(--paper)"/>
+      <polygon points="222,90 260,90 232,128" fill="var(--paper)"/>
+      <text x="240" y="63" font-family="Baloo 2, sans-serif" font-weight="800" font-size="27" text-anchor="middle" stroke="none" fill="var(--ink)">TILLSAMMANS!</text>
+
+      <g id="kid1">
+        <circle cx="60" cy="205" r="22"/>
+        <path d="M40,192 q20,-22 40,0" stroke-width="5"/>
+        <polygon points="38,225 60,300 82,225" fill="var(--paper)"/>
+        <line x1="60" y1="245" x2="95" y2="235"/>
+      </g>
+      <g id="kid2">
+        <circle cx="140" cy="210" r="22"/>
+        <circle cx="122" cy="196" r="7"/><circle cx="158" cy="196" r="7"/>
+        <polygon points="118,232 140,302 162,232" fill="var(--paper)"/>
+        <line x1="118" y1="248" x2="95" y2="236"/>
+        <line x1="162" y1="248" x2="200" y2="240"/>
+      </g>
+      <g id="kid3">
+        <circle cx="240" cy="196" r="24"/>
+        <line x1="222" y1="176" x2="216" y2="160"/>
+        <line x1="240" y1="172" x2="240" y2="154"/>
+        <line x1="258" y1="176" x2="264" y2="160"/>
+        <polygon points="216,220 240,306 264,220" fill="var(--paper)"/>
+        <line x1="216" y1="238" x2="200" y2="240"/>
+        <line x1="264" y1="238" x2="284" y2="238"/>
+      </g>
+      <g id="kid4">
+        <circle cx="340" cy="210" r="22"/>
+        <path d="M320,198 q20,-20 40,2" stroke-width="5"/>
+        <polygon points="318,232 340,302 362,232" fill="var(--paper)"/>
+        <line x1="318" y1="248" x2="284" y2="238"/>
+        <line x1="362" y1="248" x2="395" y2="236"/>
+      </g>
+      <g id="kid5">
+        <circle cx="420" cy="205" r="22"/>
+        <circle cx="405" cy="188" r="6"/><circle cx="418" cy="182" r="6"/><circle cx="432" cy="188" r="6"/>
+        <polygon points="398,225 420,300 442,225" fill="var(--paper)"/>
+        <line x1="398" y1="245" x2="395" y2="236"/>
+      </g>
+    </svg>
+  </div>
+  <p class="caption">Ge alla barnen olika hår, kläder och skor!</p>
+
+  <div class="copyblock" style="margin-top:6mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Sverige är en demokrati.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 4 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 4 — RÖSTA I VALET
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">Rösta i valet</h1>
+  <p class="page__lead">Vart <b>fjärde år</b> är det val. Alla som är 18 år får rösta på ett parti. Man röstar bakom en skärm, så att ingen annan ser vad man valt.</p>
+
+  <div class="art">
+    <svg viewBox="0 0 480 300" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <!-- booth -->
+      <polygon points="90,150 250,150 225,60 115,60"/>
+      <polygon points="115,60 170,25 225,60"/>
+      <path d="M100,150 v45 M130,150 v52 M210,150 v52 M240,150 v45" stroke-width="5"/>
+      <path d="M100,195 l30,7 M240,195 l-30,7" stroke-width="5"/>
+      <path d="M112,110 q28,20 56,0 M112,110 q28,-14 56,0" stroke-width="4"/>
+      <!-- ballot paper -->
+      <g transform="translate(300,40)">
+        <rect x="0" y="0" width="140" height="100" rx="8" fill="var(--paper)"/>
+        <line x1="18" y1="26" x2="100" y2="26"/>
+        <line x1="18" y1="48" x2="100" y2="48"/>
+        <line x1="18" y1="70" x2="100" y2="70"/>
+        <rect x="112" y="60" width="18" height="18" rx="3"/>
+        <path d="M115,69 l5,6 l10,-13" stroke-width="4"/>
+      </g>
+      <!-- ballot box -->
+      <g transform="translate(310,180)">
+        <rect x="0" y="20" width="120" height="80" rx="6"/>
+        <polygon points="0,20 15,0 105,0 120,20"/>
+        <rect x="45" y="4" width="30" height="8" rx="3"/>
+      </g>
+    </svg>
+  </div>
+  <p class="caption">Färglägg röstbåset och lägg din röst i lådan!</p>
+
+  <div class="copyblock" style="margin-top:6mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Vi röstar vart fjärde år.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 5 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 5 — GRUNDLAGARNA
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">De fyra grundlagarna</h1>
+  <p class="page__lead"><b>Grundlagarna</b> är Sveriges viktigaste regler. Alla andra lagar måste alltid följa dem. Sverige har fyra grundlagar &ndash; se de fyra bokmärkena!</p>
+
+  <div class="art">
+    <svg viewBox="0 0 480 300" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="150" y="60" width="200" height="220" rx="10"/>
+      <rect x="172" y="95" width="156" height="46" rx="6"/>
+      <circle cx="250" cy="118" r="12"/>
+      <rect x="163" y="20" width="14" height="45"/>
+      <circle cx="170" cy="20" r="11"/><text x="170" y="24" font-family="Baloo 2, sans-serif" font-size="11" font-weight="700" text-anchor="middle" stroke="none" fill="var(--ink)">1</text>
+      <rect x="207" y="10" width="14" height="55"/>
+      <circle cx="214" cy="10" r="11"/><text x="214" y="14" font-family="Baloo 2, sans-serif" font-size="11" font-weight="700" text-anchor="middle" stroke="none" fill="var(--ink)">2</text>
+      <rect x="251" y="16" width="14" height="49"/>
+      <circle cx="258" cy="16" r="11"/><text x="258" y="20" font-family="Baloo 2, sans-serif" font-size="11" font-weight="700" text-anchor="middle" stroke="none" fill="var(--ink)">3</text>
+      <rect x="295" y="24" width="14" height="41"/>
+      <circle cx="302" cy="24" r="11"/><text x="302" y="28" font-family="Baloo 2, sans-serif" font-size="11" font-weight="700" text-anchor="middle" stroke="none" fill="var(--ink)">4</text>
+      <!-- gavel -->
+      <g transform="translate(60,190) rotate(-25)">
+        <rect x="0" y="0" width="60" height="30" rx="8"/>
+        <line x1="30" y1="30" x2="30" y2="90"/>
+        <circle cx="30" cy="95" r="9"/>
+      </g>
+      <!-- crown -->
+      <g transform="translate(360,180) scale(1.1)">
+        <polygon points="0,40 8,10 22,26 38,4 54,26 68,10 76,40"/>
+        <rect x="0" y="40" width="76" height="14" rx="4"/>
+      </g>
+    </svg>
+  </div>
+  <p class="caption">Färglägg de fyra bokmärkena i fyra olika färger!</p>
+
+  <div class="copyblock" style="margin-top:6mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Grundlagen är vår viktigaste regel.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 6 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 6 — TVÅ HUS, TVÅ JOBB
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">Två hus, två jobb</h1>
+  <p class="page__lead">Riksdagen och regeringen jobbar i olika hus, nära varandra i Stockholm. I <b>Riksdagshuset</b> stiftas lagar. I <b>Rosenbad</b> jobbar statsministern och regeringen.</p>
+
+  <div class="art">
+    <svg viewBox="0 0 480 300" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0,270 q20,-15 40,0 q20,15 40,0 q20,-15 40,0 q20,15 40,0 q20,-15 40,0 q20,15 40,0 q20,-15 40,0 q20,15 40,0 q20,-15 40,0 q20,15 40,0 q20,-15 40,0 q20,15 40,0" stroke-width="4"/>
+      <!-- Rosenbad -->
+      <g>
+        <rect x="20" y="150" width="170" height="110" rx="4"/>
+        <rect x="40" y="170" width="20" height="24" rx="2"/>
+        <rect x="72" y="170" width="20" height="24" rx="2"/>
+        <rect x="104" y="170" width="20" height="24" rx="2"/>
+        <rect x="136" y="170" width="20" height="24" rx="2"/>
+        <rect x="40" y="205" width="20" height="24" rx="2"/>
+        <rect x="72" y="205" width="20" height="24" rx="2"/>
+        <rect x="136" y="205" width="20" height="24" rx="2"/>
+        <rect x="97" y="220" width="28" height="40" rx="3"/>
+        <line x1="35" y1="150" x2="35" y2="120"/>
+        <polygon points="35,120 58,127 35,134"/>
+      </g>
+      <!-- Riksdagshuset (simplified) -->
+      <g transform="translate(260,0)">
+        <rect x="20" y="180" width="190" height="80" rx="4"/>
+        <rect x="45" y="130" width="12" height="50"/>
+        <rect x="80" y="130" width="12" height="50"/>
+        <rect x="115" y="130" width="12" height="50"/>
+        <rect x="150" y="130" width="12" height="50"/>
+        <rect x="20" y="120" width="190" height="12" rx="3"/>
+        <polygon points="20,120 115,80 210,120"/>
+        <path d="M92,80 a23,24 0 0 1 46,0 z"/>
+        <line x1="115" y1="46" x2="115" y2="80"/>
+        <polygon points="115,46 140,54 115,62"/>
+      </g>
+    </svg>
+  </div>
+  <div style="display:flex; justify-content:space-between; width:120mm; margin:0 auto; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:12px; color:var(--muted);">
+    <span>ROSENBAD</span><span>RIKSDAGSHUSET</span>
+  </div>
+
+  <div class="copyblock" style="margin-top:6mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Riksdagen bestämmer om lagar.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 7 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 7 — TALMANNEN
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">Talmannen</h1>
+  <p class="page__lead"><b>Talmannen</b> bestämmer inte vad riksdagen ska besluta &ndash; men leder mötena och håller ordning med sin klubba. Talmannen får aldrig favorisera något parti.</p>
+
+  <div class="art" style="max-width:80mm; margin:0 auto;">
+    <svg viewBox="0 0 320 400" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="160" cy="70" r="34"/>
+      <path d="M128,55 q32,-34 64,0" stroke-width="5"/>
+      <path d="M150,105 q10,10 20,0" stroke-width="4"/>
+      <polygon points="95,120 225,120 245,340 75,340" />
+      <circle cx="160" cy="200" r="10"/>
+      <line x1="120" y1="150" x2="70" y2="200"/>
+      <g transform="translate(45,185) rotate(-30)">
+        <rect x="0" y="0" width="40" height="22" rx="6"/>
+        <line x1="20" y1="22" x2="20" y2="55"/>
+      </g>
+      <line x1="205" y1="150" x2="235" y2="185"/>
+      <!-- podium -->
+      <polygon points="60,290 260,290 240,400 80,400" fill="var(--paper)"/>
+      <circle cx="160" cy="335" r="16" fill="var(--paper)"/>
+      <polygon points="150,325 158,335 172,317" fill="none" stroke="var(--ink)" stroke-width="4"/>
+    </svg>
+  </div>
+  <p class="caption">Färglägg talmannens fina kläder och klubban!</p>
+
+  <div class="copyblock" style="margin-top:8mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Talmannen leder riksdagens möten.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 8 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 8 — I KAMMAREN (mönster)
+========================================================= -->
+<section class="page" style="--accent:var(--blue)">
+  <span class="tag blue"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG</span>
+  <h1 class="page__title">I kammaren</h1>
+  <p class="page__lead">I <b>kammaren</b> sitter alla 349 ledamöter i sina egna bänkar. Där pratar de om förslag och trycker på knappar för att rösta.</p>
+
+  <div class="art">
+    <svg viewBox="0 0 500 420" stroke="var(--ink)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="120" y="378" width="260" height="26" rx="8" stroke-width="4"/>
+      <circle cx="250" cy="362" r="16" stroke-width="4"/>
+      <polygon points="232,378 268,378 260,412 240,412" stroke-width="4" fill="var(--paper)"/>
+      <g>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(123.1 350.8) rotate(295.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(144.7 317.7) rotate(311.2)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(174.8 291.9) rotate(327.5)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(210.8 275.6) rotate(343.8)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(250.0 270.0) rotate(0.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(289.2 275.6) rotate(16.2)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(325.2 291.9) rotate(32.5)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(355.3 317.7) rotate(48.8)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(376.9 350.8) rotate(65.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(91.4 336.0) rotate(295.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(112.1 302.3) rotate(308.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(139.9 274.0) rotate(321.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(173.3 252.7) rotate(334.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(210.6 239.5) rotate(347.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(250.0 235.0) rotate(0.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(289.4 239.5) rotate(13.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(326.7 252.7) rotate(26.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(360.1 274.0) rotate(39.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(387.9 302.3) rotate(52.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(408.6 336.0) rotate(65.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(59.7 321.3) rotate(295.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(79.7 287.1) rotate(305.8)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(105.9 257.3) rotate(316.7)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(137.2 232.9) rotate(327.5)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(172.5 214.8) rotate(338.3)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(210.5 203.7) rotate(349.2)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(250.0 200.0) rotate(0.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(289.5 203.7) rotate(10.8)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(327.5 214.8) rotate(21.7)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(362.8 232.9) rotate(32.5)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(394.1 257.3) rotate(43.3)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(420.3 287.1) rotate(54.2)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(440.3 321.3) rotate(65.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(28.0 306.5) rotate(295.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(47.6 272.0) rotate(304.3)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(72.5 241.1) rotate(313.6)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(102.1 214.7) rotate(322.9)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(135.5 193.4) rotate(332.1)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(172.0 177.8) rotate(341.4)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(210.5 168.2) rotate(350.7)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(250.0 165.0) rotate(0.0)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(289.5 168.2) rotate(9.3)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(328.0 177.8) rotate(18.6)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(364.5 193.4) rotate(27.9)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(397.9 214.7) rotate(37.1)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(427.5 241.1) rotate(46.4)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(452.4 272.0) rotate(55.7)"/>
+        <rect x="-8.0" y="-13.0" width="16" height="26" rx="3" transform="translate(472.0 306.5) rotate(65.0)"/>
+      </g>
+    </svg>
+  </div>
+  <p class="caption">Färglägg bänkraderna &ndash; kanske i regnbågens ordning?</p>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 9 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 9 — JA, NEJ ELLER KANSKE
+========================================================= -->
+<section class="page" style="--accent:var(--gold)">
+  <span class="tag gold"><svg><use href="#icon-dice"/></svg>LEK &amp; FÄRGLÄGG</span>
+  <h1 class="page__title">Ja, nej eller kanske?</h1>
+  <p class="page__lead">När ledamöterna röstar trycker de på en knapp vid sin plats. <b>Grön</b> knapp betyder ja. <b>Röd</b> knapp betyder nej. <b>Gul</b> knapp betyder att man avstår.</p>
+
+  <div class="art">
+    <svg viewBox="0 0 480 230" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="90" cy="90" r="55"/>
+      <circle cx="240" cy="90" r="55"/>
+      <circle cx="390" cy="90" r="55"/>
+      <text x="90" y="180" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" text-anchor="middle" stroke="none" fill="var(--ink)">JA</text>
+      <text x="240" y="180" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" text-anchor="middle" stroke="none" fill="var(--ink)">NEJ</text>
+      <text x="390" y="180" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" text-anchor="middle" stroke="none" fill="var(--ink)">AVSTÅR</text>
+    </svg>
+  </div>
+  <p class="caption">Måla knapparna i rätt färg &ndash; grön, röd och gul!</p>
+
+  <div style="margin-top:8mm;">
+    <div style="text-align:center; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; color:var(--muted); margin-bottom:4mm;">Rita ett ansikte som passar varje knapp!</div>
+    <div style="display:flex; justify-content:center; gap:20mm;">
+      <svg width="70" height="70" viewBox="0 0 70 70" stroke="var(--ink)" stroke-width="4" fill="none"><circle cx="35" cy="35" r="30"/></svg>
+      <svg width="70" height="70" viewBox="0 0 70 70" stroke="var(--ink)" stroke-width="4" fill="none"><circle cx="35" cy="35" r="30"/></svg>
+      <svg width="70" height="70" viewBox="0 0 70 70" stroke="var(--ink)" stroke-width="4" fill="none"><circle cx="35" cy="35" r="30"/></svg>
+    </div>
+  </div>
+
+  <div class="copyblock" style="margin-top:9mm;">
+    <span class="copyblock__num">✎</span><span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Skriv av meningen:</span>
+    <div class="rule-row"><span class="trace-text">Grön är ja och röd är nej.</span></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 10 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 10 — EN LAG FÖDS (serietidning)
+========================================================= -->
+<section class="page" style="--accent:var(--gold)">
+  <span class="tag gold"><svg><use href="#icon-crayon"/></svg>FÄRGLÄGG &amp; SKRIV</span>
+  <h1 class="page__title">En lag föds!</h1>
+  <p class="page__lead">Så här kan en ny lag bli till, steg för steg. Färglägg rutorna och skriv en egen bildtext under varje bild!</p>
+
+  <div class="comic">
+    <div class="comic__panel">
+      <span class="comic__num">1</span>
+      <svg viewBox="0 0 200 140" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="30" y1="110" x2="170" y2="110"/>
+        <line x1="45" y1="110" x2="45" y2="130"/>
+        <line x1="155" y1="110" x2="155" y2="130"/>
+        <rect x="65" y="70" width="55" height="38" rx="3" fill="var(--paper)"/>
+        <line x1="75" y1="82" x2="110" y2="82"/><line x1="75" y1="92" x2="110" y2="92"/><line x1="75" y1="102" x2="95" y2="102"/>
+        <line x1="130" y1="95" x2="160" y2="55"/>
+        <polygon points="158,50 168,58 156,64"/>
+      </svg>
+      <div class="comic__cap">Regeringen skriver ett förslag &ndash; en <em>proposition</em>.</div>
+    </div>
+    <div class="comic__panel">
+      <span class="comic__num">2</span>
+      <svg viewBox="0 0 200 140" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="100" cy="90" rx="60" ry="24"/>
+        <circle cx="55" cy="70" r="12"/><circle cx="85" cy="58" r="12"/><circle cx="115" cy="58" r="12"/><circle cx="145" cy="70" r="12"/>
+        <path d="M70,35 q6,-8 12,0 M100,30 q6,-8 12,0 M128,35 q6,-8 12,0" stroke-width="4"/>
+      </svg>
+      <div class="comic__cap">Riksdagen och utskotten pratar om förslaget.</div>
+    </div>
+    <div class="comic__panel">
+      <span class="comic__num">3</span>
+      <svg viewBox="0 0 200 140" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M80,120 v-40 a14,14 0 0 1 14,-14 v-20 a10,10 0 0 1 20,0 v20 a10,10 0 0 1 20,0 v6 a10,10 0 0 1 18,4 v10 a24,24 0 0 1 -24,34 z"/>
+        <rect x="150" y="80" width="34" height="26" rx="4"/>
+        <rect x="160" y="70" width="14" height="8" rx="2"/>
+      </svg>
+      <div class="comic__cap">Alla ledamöter röstar: ja eller nej.</div>
+    </div>
+    <div class="comic__panel">
+      <span class="comic__num">4</span>
+      <svg viewBox="0 0 200 140" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M100,30 C80,20 45,20 30,28 V100 C45,92 80,92 100,102 C120,92 155,92 170,100 V28 C155,20 120,20 100,30 Z"/>
+        <path d="M75,55 l16,16 l34,-34" stroke-width="7"/>
+        <line x1="20" y1="20" x2="10" y2="10"/><line x1="180" y1="20" x2="190" y2="10"/>
+        <circle cx="100" cy="15" r="3" fill="var(--ink)"/>
+      </svg>
+      <div class="comic__cap">Nu är förslaget en lag! 🎉</div>
+    </div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 11 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 11 — HITTA ORDEN
+========================================================= -->
+<section class="page" style="--accent:var(--gold)">
+  <span class="tag gold"><svg><use href="#icon-dice"/></svg>LEK</span>
+  <h1 class="page__title">Hitta orden!</h1>
+  <p class="page__lead">Kan du hitta alla sex ord i rutnätet? Orden går åt höger, nedåt eller snett nedåt. Ringa in dem du hittar!</p>
+
+  <div class="wordgrid">
+    <span>S</span><span>R</span><span>I</span><span>K</span><span>S</span><span>D</span><span>A</span><span>G</span><span>B</span><span>T</span><span>T</span>
+    <span>G</span><span>P</span><span>V</span><span>R</span><span>N</span><span>Y</span><span>K</span><span>O</span><span>S</span><span>A</span><span>O</span>
+    <span>L</span><span>J</span><span>H</span><span>Z</span><span>F</span><span>W</span><span>D</span><span>Y</span><span>L</span><span>L</span><span>H</span>
+    <span>F</span><span>O</span><span>L</span><span>K</span><span>E</span><span>T</span><span>E</span><span>C</span><span>A</span><span>M</span><span>S</span>
+    <span>J</span><span>Q</span><span>P</span><span>K</span><span>X</span><span>O</span><span>M</span><span>J</span><span>G</span><span>A</span><span>T</span>
+    <span>C</span><span>D</span><span>Q</span><span>N</span><span>F</span><span>Y</span><span>O</span><span>K</span><span>E</span><span>N</span><span>P</span>
+    <span>N</span><span>B</span><span>V</span><span>C</span><span>Y</span><span>R</span><span>K</span><span>S</span><span>Z</span><span>K</span><span>K</span>
+    <span>W</span><span>L</span><span>T</span><span>P</span><span>S</span><span>Z</span><span>R</span><span>O</span><span>C</span><span>C</span><span>I</span>
+    <span>P</span><span>V</span><span>A</span><span>L</span><span>W</span><span>V</span><span>A</span><span>C</span><span>B</span><span>X</span><span>W</span>
+    <span>J</span><span>U</span><span>S</span><span>V</span><span>O</span><span>J</span><span>T</span><span>W</span><span>M</span><span>V</span><span>L</span>
+    <span>A</span><span>O</span><span>L</span><span>F</span><span>T</span><span>D</span><span>I</span><span>P</span><span>B</span><span>G</span><span>Y</span>
+  </div>
+
+  <ul class="wordbank">
+    <li><span class="box"></span>RIKSDAG</li>
+    <li><span class="box"></span>DEMOKRATI</li>
+    <li><span class="box"></span>LAG</li>
+    <li><span class="box"></span>VAL</li>
+    <li><span class="box"></span>TALMAN</li>
+    <li><span class="box"></span>FOLKET</li>
+  </ul>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 12 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 12 — SKRIV AV! DEL 1
+========================================================= -->
+<section class="page" style="--accent:var(--green)">
+  <span class="tag green"><svg><use href="#icon-pencil"/></svg>SKRIV</span>
+  <h1 class="page__title">Skriv av! Del 1</h1>
+  <p class="page__lead">Skriv efter den ljusa texten först. Skriv sedan meningen själv en gång till på de tomma linjerna.</p>
+
+  <div class="copyblock">
+    <span class="copyblock__num">1</span>
+    <div class="rule-row"><span class="trace-text">Sverige är en demokrati.</span></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+  <div class="copyblock">
+    <span class="copyblock__num">2</span>
+    <div class="rule-row"><span class="trace-text">Riksdagen stiftar lagar.</span></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+  <div class="copyblock">
+    <span class="copyblock__num">3</span>
+    <div class="rule-row"><span class="trace-text">Vi röstar vart fjärde år.</span></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 13 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 13 — SKRIV AV! DEL 2
+========================================================= -->
+<section class="page" style="--accent:var(--green)">
+  <span class="tag green"><svg><use href="#icon-pencil"/></svg>SKRIV</span>
+  <h1 class="page__title">Skriv av! Del 2</h1>
+  <p class="page__lead">Fortsätt öva! Kom ihåg att sätta punkt och stor bokstav i början.</p>
+
+  <div class="copyblock">
+    <span class="copyblock__num">4</span>
+    <div class="rule-row"><span class="trace-text">Talmannen leder riksdagen.</span></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+  <div class="copyblock">
+    <span class="copyblock__num">5</span>
+    <div class="rule-row"><span class="trace-text">Regeringen styr landet.</span></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+  <div class="copyblock">
+    <span class="copyblock__num">6</span>
+    <div class="rule-row"><span class="trace-text">Grundlagen är vår viktigaste regel.</span></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 14 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 14 — RITA OCH BERÄTTA
+========================================================= -->
+<section class="page" style="--accent:var(--green)">
+  <span class="tag green"><svg><use href="#icon-pencil"/></svg>RITA &amp; SKRIV</span>
+  <h1 class="page__title">Om du fick bestämma...</h1>
+  <p class="page__lead">Om du fick vara riksdagsledamot en dag, vilken ny lag skulle du vilja föreslå? Rita din idé i rutan &ndash; och berätta med ord!</p>
+
+  <div class="drawbox"></div>
+
+  <div class="copyblock">
+    <span style="font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;">Min lag handlar om att...</span>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+    <div class="rule-row"></div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 15 av 16</div>
+</section>
+
+<!-- =========================================================
+     PAGE 15 — DIPLOM
+========================================================= -->
+<section class="page" style="--accent:var(--red)">
+  <span class="tag red"><svg><use href="#icon-medal"/></svg>DIPLOM</span>
+
+  <div class="diploma-frame">
+    <div class="diploma-seal">
+      <svg width="60" height="50" viewBox="0 0 76 54" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="0,40 8,10 22,26 38,4 54,26 68,10 76,40"/>
+        <rect x="0" y="40" width="76" height="14" rx="4"/>
+      </svg>
+    </div>
+
+    <div style="font-family:'Patrick Hand',cursive; font-size:16px; color:var(--blue); letter-spacing:.04em;">SVERIGES RIKSDAG</div>
+    <h2>DIPLOM</h2>
+    <p>Detta bevisar att</p>
+
+    <div style="width:100mm; border-bottom:2px solid var(--ink); height:11mm;"></div>
+
+    <p>kan allt om hur Sveriges <b>riksdag</b> och <b>demokrati</b> fungerar &ndash; vad en <b>grundlag</b> är, hur ett <b>val</b> går till och vem som gör en <b>lag</b>!</p>
+
+    <svg class="medal" viewBox="0 0 200 210" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="76,120 62,190 100,170 100,205" fill="var(--paper)"/>
+      <polygon points="124,120 138,190 100,170 100,205" fill="var(--paper)"/>
+      <circle cx="100" cy="80" r="62"/>
+      <circle cx="100" cy="80" r="45"/>
+      <polygon points="100,46 108.2,68.7 132.3,69.5 113.3,84.3 120,107.5 100,94 80,107.5 86.7,84.3 67.7,69.5 91.8,68.7" fill="var(--paper)"/>
+    </svg>
+
+    <div class="signline">
+      <div><div class="fill"></div><label>NAMN</label></div>
+      <div><div class="fill"></div><label>DATUM</label></div>
+    </div>
+  </div>
+
+  <div class="page__foot"><svg><use href="#icon-crown"/></svg>Sida 16 av 16</div>
+</section>
+
+</div>
+</body>
+</html>
